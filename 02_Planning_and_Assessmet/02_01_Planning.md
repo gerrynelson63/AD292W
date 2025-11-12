@@ -248,7 +248,7 @@
    
 ### System Evaluation
 
-1. Select **Share and Collaborate** and navigate `SAS Content Products > SAS Environment Manager > Dashboard Items`
+1. Select **Share and Collaborate** and navigate `SAS Content > Products > SAS Environment Manager > Dashboard Items`
 
 3. Select the **SAS Viya 3.x System Evaluation** report and select `Open`.
 
@@ -256,20 +256,20 @@
 
 5. Open the **Migration Status**. this page indicates whether the source system is at the baseline for full system migration to SAS Viya. The baseline is 24w44. The SPRE build date of the source system is used to determine if the baseline requirement is met.
    
-    ![](images/sys_eval_001.png)
+    ![](../images/sys_eval_001.png)
 
 6. Navigate each tab of the report and review the content. Answer the questions below. The questions are designed to make you think about the reports and how they can be used to plan the migration.
 
 
 ### Inventory
 
-1. Navigate SAS Content to `Products > SAS Environment Manager > Dashboard Items` and select the **SAS Viya Inventory** report and select `Open`.
+1. Navigate SAS Content to `SAS Content > Products > SAS Environment Manager > Dashboard Items` and select the **SAS Viya Inventory** report and select `Open`.
 
 1. The `Status` tab gives an overview of the SAS artifacts processed by the inventory scan, categorizing the counts by service artifacts stored in the infrastructure data server, CAS artifacts stored in the CAS server and Filesystem artifacts stored on the file system.
 
 2. Select the `What’s Being Used` tab. This tab provides an overview of the licensed Software by Portfolio and offering and a counts the content item by selected Portfolio. 
 
-    ![](images/04_01_001.png)
+    ![](../images/inventory_001.png)
     
     This tab can help in planning what software needs to be licensed in SAS Viya 4.
 
@@ -281,24 +281,24 @@
     * Which CAS library has the most tables?
     * What is the largest CAS table?
   
-    ![](images/04_01_002.png)
+    ![](../images/inventory_002.png)
 
 5. Select the `Filesystem Inventory` tab. This tab helps understand SAS files in the filesystem and reveals how data is stored and utilized. Filtering by filesystem and extension reveals file paths, helping you identify file types, locations, and sizes within the environment. 
     
-    ![](images/ca_filesystem.png)
+    ![](../images/inventory_003.png)
 
 6. Select the `What's Being Accessed` tab. Hot, Warm, and Cold descriptors represent how recently files were used by a SAS program or application. The Last Accessed On date tells you the most recent time the file was opened, read, or otherwise used. It does not mean the content changed - just that someone looked at it or a system read it.  Only files with last accessed date values are shown in the tables and filters. You can change thresholds tfor the classification of hot, warm and cold files. This report can help you identify what files are being used and any that are not, so that you can prioritize the migration.
 
     > NOTE: In the course environment where the data is dynamically added as the machine starts this  data is not accurate. 
 
-    ![](images/ca_hotcold.png)
+    ![](../images/inventory_004.png)
 
 7. Select the `What's Being Modified` tab. Hot, Warm, and Cold descriptors represent how recently files were modified. The report is based on the last modified data of a file which identifies the last time the file was changed, including edited, updated, or overwritten. This report can help you identify what files are being used and any that are not, so that you can prioritize the migration.
 
 
 8. Select the `Object Inventory` tab. This tab provides an inventory of SAS Viya content created by users and SAS Viya services. The object inventory can help you identify the type and volume of content in preparation for a migration to SAS Viya 4.
 
-    ![](images/04_01_002a.png)
+    ![](../images/inventory_005.png)
 
     Select the `Internal Objects` Filter
 
@@ -314,7 +314,7 @@
    
     Answer the following questions.
 
-     ![](images/04_01_003.png)
+     ![](../images/inventory_006.png)
 
     * What is the total number of CPUs and cores that CAS is using?
     * Is the environment configured with a backup controller?
@@ -325,7 +325,7 @@
 
 7. Select the `CAS Backup Planning` tab. This tab identifies critical CAS libraries and the volume of data in each library. Answer the following questions.
 
-    ![](images/04_01_004.png)
+    ![](../images/inventory_007.png)
 
     * What CAS libraries does SAS recommend for backup?
     * How many CAS libraries are supported for backup?
@@ -333,7 +333,7 @@
 
 8.  Select the `File System Backup Planning` tab. Notice this tab shows the phyical machine where the files are located.
 
-    ![](images/04_01_005.png)
+    ![](../images/inventory_008.png)
 
   
 
