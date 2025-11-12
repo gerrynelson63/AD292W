@@ -15,36 +15,24 @@
 
  SAS Viya 3 Content Assessment is designed to help organizations evaluate and prepare their SAS Viya 3 environment for migration to SAS Viya 4. There are currently two applications available in SAS Viya 3 Content Assessment: `Inventory` and `System Evaluation`. In this section we will run those applications.
 
-1. On the sasviya01 machine of the Viya 3.5 environment complete the following steps in Remote Desktop Manager as root.
+1. In Remote Desktop Manager connect to `server35.demo.sas.com` using the connection `server35 - SSH`.
 
-1. Install Updated Version of the sas-admin CLI in Viya 3.5. The inventory cli has been updated to support migration to Viya 4.
+1. Check the version on the sas-admin inventory plug-in. It should be higher than ?????
 
-    ```sh
-    mkdir -p /opt/bin
-    rm -rf /root/.sas/admin-plugins
-    mkdir -p /root/.sas/admin-plugins
-    cd /opt/bin
-    wget https://gelweb.race.sas.com/scripts/PSGEL260_001/files/sas-admin-viya4/sas-admin -O sas-admin --no-check-certificate
-    chmod +x  /opt/bin/sas-admin
+   ```sh
+   sas-admin inventory --version
+   ``` 
 
-    # admin cli now from SAS repository
-    admin_cli_repository=https://support.sas.com/repos/admincli/
-
-    cd /opt/bin
-    ./sas-admin plugins install --force --repo SAS all
-    ```
-
-    >NOTE: You must use Ansible to migrate to SAS Viya 4. Using Ansible automates the commands that migrate your content, and enables you to control what content is migrated. The user who executes these steps must have super user (sudo) or root access and must be the same user account that is used to download the sas-admin CLI and install the plug-ins
-
-1. As the `root` user use the sas-admin inventory cli to generate the playbooks that will be used to scan and package the source environment.
+2. As the `root` user use the sas-admin inventory cli to generate the Ansible playbook that will be used to scan and package the source environment.
 
     ```sh
-    cd /opt/bin
     mkdir -p /tmp/inventory-playbook
-    ./sas-admin inventory generate-playbook --output-location /tmp/inventory-playbook
+    sas-admin inventory generate-playbook --output-location /tmp/inventory-playbook
     ```
 
-1. Create a credentials file for the playbook. The user is required to be an administrator in the Viya 3.5 environment.
+     >NOTE: You must use Ansible to migrate to SAS Viya 4. Using Ansible automates the commands that migrate your content, and enables you to control what content is migrated. The user who executes these steps must have super user (sudo) or root access and must be the same user account that is used to download the sas-admin CLI and install the plug-ins
+
+3. Create a credentials file for the playbook. The user is required to be an administrator in the Viya 3.5 environment.
 
 
     ```sh
@@ -256,11 +244,11 @@
 ## Review the Reports
 
 
-1. Use the bookmark **SAS Viya > SAS Environment Manager** and logon as `geladm:lnxsas`. Opt in to the Assumable group.
+1. On the Windows desktop click on `SASViyaLinks` and select `Viya 3.5 SAS Drive` and logon as `geladm:lnxsas`. Opt in to the Assumable group.
    
 ### System Evaluation
 
-1. Select **Share and Collaborate** and navigate SAS Content to `Products > SAS Environment Manager > Dashboard Items`
+1. Select **Share and Collaborate** and navigate `SAS Content Products > SAS Environment Manager > Dashboard Items`
 
 3. Select the **SAS Viya 3.x System Evaluation** report and select `Open`.
 
@@ -268,10 +256,8 @@
 
 5. Open the **Migration Status**. this page indicates whether the source system is at the baseline for full system migration to SAS Viya. The baseline is 24w44. The SPRE build date of the source system is used to determine if the baseline requirement is met.
    
-    ![](images/04_01_000.png)
+    ![](images/sys_eval_001.png)
 
-    >NOTE: the source system does not meet the baseline. When we do perform the migration we will use a package from a source system that meets the baseline.
-   
 6. Navigate each tab of the report and review the content. Answer the questions below. The questions are designed to make you think about the reports and how they can be used to plan the migration.
 
 
