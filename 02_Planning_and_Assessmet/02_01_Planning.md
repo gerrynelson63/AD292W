@@ -331,11 +331,11 @@
     * How many CAS libraries are supported for backup?
     * A quirk of the RACE environment results in more CASlibs than expected being flagged. However, the path that starts with **/gelcontent** is NFS mounted. Think about whether you want to package this data with the tools, or use another method to access it in the target environment.
 
-8.  Select the `File System Backup Planning` tab. Notice this tab shows the phyical machine where the files are located.
+8.  Select the `File System Backup Planning` tab. Notice this tab shows the physical machine where the files are located.
 
     ![](../images/inventory_008.png)
 
-  
+
 
 ## Wrap Up
 SAS Viya 3.5 Content Assessment is designed to help organizations evaluate and prepare their SAS Viya 3 environment for migration to SAS Viya 4.
