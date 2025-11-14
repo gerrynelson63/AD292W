@@ -2,6 +2,7 @@
 
 # Restore to Viya on Kubernetes <!-- omit in toc -->
 
+- [Preliminary steps](#preliminary-steps)
 - [Build the manifests for the migration restore](#build-the-manifests-for-the-migration-restore)
   - [Build Step 1 Create a manifest file with CAS configuration from the package (01-site.yaml)](#build-step-1-create-a-manifest-file-with-cas-configuration-from-the-package-01-siteyaml)
   - [Build Step 2 create a manifest file to finalize migration and restore CAS configuration and content (03-site-migration.yaml)](#build-step-2-create-a-manifest-file-to-finalize-migration-and-restore-cas-configuration-and-content-03-site-migrationyaml)
@@ -23,9 +24,27 @@ The restore task will need to be performed by a Kubernetes administrator. The pr
 * validate that the restore runs succesfully
 
 
-## Build the manifests for the migration restore
+## Preliminary steps
 
-1. Set Environment Variables.
+1. In the course environment we have made the data that Viya will access available to VIya 4 in a persistent volume. This is one approach to making the data available without using the Viya migration package. In this step we rename the **hrdl** folder that we included in the package. We do this so that we can see the alternate approach of including the customer data in the package and having the tools restore it.
+
+    ```bash
+    # move hr content to test restore from the package
+    sudo mv /workshop/gelcontent/gelcorp/hr/data /workshop/gelcontent/gelcorp/hr/data_old
+    ```
+
+
+
+1. OPTIONAL: if you skipped creating the package do this.
+   
+    ```sh
+    mkdir -p /workshop/package
+    tar -xvf /mnt/shared/server35-migrationpackage/server35-package.tar.gz -C /workshop/package --strip-components 2
+    
+    ```
+
+
+2. Set Environment Variables.
 
     <!---
     ```bash
@@ -40,8 +59,12 @@ The restore task will need to be performed by a Kubernetes administrator. The pr
     export SSL_CERT_FILE=~/.certs/${current_namespace}_trustedcerts.pem
     export REQUESTS_CA_BUNDLE=${SSL_CERT_FILE}
     /opt/pyviyatools/loginviauthinfo.py
+    export PACKAGEDIR=/workshop/package
     ```
-1. Keep a copy of the original manifests. 
+
+## Build the manifests for the migration restore
+
+1. Keep a copy of the original manifests.
 
     <!---
     ```bash
@@ -53,6 +76,7 @@ The restore task will need to be performed by a Kubernetes administrator. The pr
     ```bash
     cd ~/project/deploy/${current_namespace}/
     # lets just backup the deploy assets for now
+    kustomize build -o site.yaml
     cp -rf  ~/project/deploy/${current_namespace}/ /tmp
     cp site.yaml 00-site.yaml
     cp kustomization.yaml 00-kustomization.yaml
@@ -79,9 +103,10 @@ This step will:
     * Additional yaml files required by the process are copied
 
     ```bash
+    export PACKAGEDIR=/workshop/package
     cd ~/project/deploy/${current_namespace}/sas-bases/examples/migration/cas
     chmod 755 *.sh
-    ./sas-migration-cas-converter.sh -f  /workshop/package/gelcorp_2020/__default__/cas-shared-default/cas-shared-default.yml -o ~/project/deploy/${current_namespace}/site-config/edu/migration
+    ./sas-migration-cas-converter.sh -f  ${PACKAGEDIR}/gelcorp_2020/__default__/cas-shared-default/cas-shared-default.yml -o ~/project/deploy/${current_namespace}/site-config/edu/migration
 
     # workaround files are not writeable
     chmod -R 755  ~/project/deploy/${current_namespace}/site-config/edu/migration
@@ -332,11 +357,11 @@ This step will:
     [...]
     ```
 
-1. Make the new CAS Custom Resource definition available to the deployment. Run this command to update your kustomization.yaml file using the yq tool.
+1. The migration directory contains a kustomization.yaml edit it to make the new CAS Custom Resource definition available to the deployment .  Run this command to update your kustomization.yaml file using the yq tool.
 
 
     ```bash
-    yq eval -i '.resources += ["site-config/edu/cas-shared-default-migration-cr.yaml"]' ~/project/deploy/${current_namespace}/site-config/edu/migration/kustomization.yaml
+    yq eval -i '.resources += ["cas-shared-default-migration-cr.yaml"]' ~/project/deploy/${current_namespace}/site-config/edu/migration/kustomization.yaml
     ```
 
      Alternatively, you can add the following lines to the resources section of the file:
@@ -349,7 +374,7 @@ This step will:
     [...]
     ```
 
-1. Make the migration package available to the CASDeployment. Add the NFS server and provide the path in the NFS server where the migration package is located  in the` ${current_namespace}/site-config/edu/migration/cas-components/cas-migration-nfs.yaml` file:
+1. The CAS server will require access to the migration package when it starts. In this step mount the package location in the CASDeployment. Add the NFS server and provide the path in the NFS server where the migration package is located  in the` ${current_namespace}/site-config/edu/migration/cas-components/cas-migration-nfs.yaml` file:
 
     ```bash
     NFS_PATH=/workshop/package
@@ -363,17 +388,18 @@ This step will:
 
     echo "Updated $FILE with NFS path: $NFS_PATH and server: $NFS_SERVER"
     ```
+    
 
 
-2. The environment has a default CASDeployment definition. In this step remove the OOTB CASDeployment definition from the `${current_namespace}/kustomization.yaml` file.
+2. SAS Viya currently has a default CAS Deployment definition. In this step remove the default CASDeployment definition from the `${current_namespace}/kustomization.yaml` file.
 
-    Alternatively, you can run this command to update your kustomization.yaml file using the yq tool:
+    Run this command to update your kustomization.yaml file using the yq tool:
 
     ```bash
     yq eval  -i 'del(.resources.[] | select (. == "sas-bases/overlays/cas-server"))' ~/project/deploy/${current_namespace}/kustomization.yaml
     ```
 
-3. Using kustomize build the manifest file site.yaml. This will be the kustomization.yaml that will be restored at the end of the process. To this point we have migrated the CAS configuration to SAS Viya so that the CAS server is configured the same in the target environment as it was in the source environment.
+3. Using kustomize build the manifest file site.yaml. This will be the kustomization.yaml that will be restored at the end of the process. To this point we have migrated the CAS configuration to SAS Viya so that the CAS server is configured the same in the target environment as it was in the source Viya 3.5 environment.
 
     ```bash
     cd ~/project/deploy/$current_namespace
@@ -397,11 +423,16 @@ This manifest file will be used in the last step of the restore to trigger the s
     Run this command to update your kustomization.yaml file using the yq tool.
 
      ```bash
-     yq eval -i '.configMapGenerator += {
-      "name": "sas-restore-job-parameters",
-      "behavior": "merge",
-      "literals": ["SAS_BACKUP_ID=gelcorp_2020","SAS_DEPLOYMENT_START_MODE=MIGRATION","SAS_LOG_LEVEL=DEBUG"]
-      }' ~/project/deploy/${current_namespace}/kustomization.yaml
+     yq eval -i '.configMapGenerator += [{
+        "name": "sas-restore-job-parameters",
+        "behavior": "merge",
+        "literals": [
+            "SAS_BACKUP_ID=gelcorp_2020",
+            "SAS_DEPLOYMENT_START_MODE=MIGRATION",
+            "SAS_LOG_LEVEL=DEBUG"
+        ]
+        }]' ~/project/deploy/${current_namespace}/kustomization.yaml
+     
      ```
 
      Alternatively, you can add the following line(s) to the resources section of the file:
@@ -712,7 +743,16 @@ This manifest will start the CAS Server where data and config will be migrated d
 7. Check Status of all pods in the environment.
 
     ```sh
-    kubectl get pods
+     gel_ReadyViya4 -n edu
+    ```
+
+    Expected output:
+
+    ```log
+    NOTE: POD labeled sas-readiness in namespace edu is sas-readiness-f9db65997-jvnqp
+    NOTE: Viya namespace edu is running Stable 2025.01 : 20250319.1742377621023
+    NOTE: All checks passed. Marking as ready. The first recorded failure was 4m6s ago.
+
     ```
 
 ## Post-migration steps

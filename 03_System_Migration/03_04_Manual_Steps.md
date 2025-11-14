@@ -9,7 +9,7 @@ After the restore is complete, there are some tasks that are not performed autom
 - [Restore Customizations to Server Startup files](#restore-customizations-to-server-startup-files)
   - [View files in the migration package](#view-files-in-the-migration-package)
   - [Update the Compute Server Startup using the Configurations CLI](#update-the-compute-server-startup-using-the-configurations-cli)
-  - [OPTIONAL: Updatethe Compute Autoexec in SAS Environment Manager](#optional-updatethe-compute-autoexec-in-sas-environment-manager)
+  - [OPTIONAL: Update the Compute Autoexec in SAS Environment Manager](#optional-update-the-compute-autoexec-in-sas-environment-manager)
 - [Make Formats available to CAS](#make-formats-available-to-cas)
 - [File Permissions](#file-permissions)
 - [Wrap Up](#wrap-up)
@@ -25,17 +25,20 @@ After the restore is complete, there are some tasks that are not performed autom
     --->
 
     ```bash
-    gel_setCurrentNamespace from35
+    gel_setCurrentNamespace edu
     export SAS_CLI_PROFILE=${current_namespace}
     export SSL_CERT_FILE=~/.certs/${current_namespace}_trustedcerts.pem
     export REQUESTS_CA_BUNDLE=${SSL_CERT_FILE}
     /opt/pyviyatools/loginviauthinfo.py
+    export PACKAGEDIR=/workshop/package
     ```
 
 ## Restore Customizations to Server Startup files
 
 
-In Viya 3.5 usermod files that customized server startup were stored in files on the filesystem. In SAS Viya 4 that is no longer the case. The usermod files are stored inlcuded in the migration package but not migrated automatically. You can get the usermods files from the package, but you should review them to determine if they are still valid, as paths to resources like data and files may be different in the target environment.
+In SAS Viya 3.5 usermod files used to customize server startup were stored in files on the filesystem. In SAS Viya 4 that is no longer the case.
+
+The usermod files are stored included in the migration package but not migrated automatically. You can get the usermods files from the package, but you should review them to determine if they are still valid, as paths to resources like data and files may be different in the target environment.
 
 ### View files in the migration package
 
@@ -45,8 +48,8 @@ In Viya 3.5 usermod files that customized server startup were stored in files on
 
     ```bash
     # make sure cloud-user can read the files
-    sudo chmod -R 777 /shared/gelcontent/gelcorp/migration-package/customerData/
-    tar -xvf /shared/gelcontent/gelcorp/migration-package/customerData/viya/intcas01.race.sas.com-opt-sas-viya-config-etc.tgz --strip-components=2 -C /tmp cas/default/casstartup_usermods.lua; cat /tmp/casstartup_usermods.lua
+    sudo chmod -R 777 ${PACKAGEDIR}/customerData/
+    tar -xvf ${PACKAGEDIR}/customerData/viya/server35.demo.sas.com-opt-sas-viya-config-etc.tgz --strip-components=2 -C /tmp cas/default/casstartup_usermods.lua; cat /tmp/casstartup_usermods.lua
     ```
     Expected output:
     ```log
@@ -93,7 +96,7 @@ In Viya 3.5 usermod files that customized server startup were stored in files on
 1.  In this step review the contents of the file` autoexec_usermods.sas` from the Viya 3.5 compute server. This file set some options and defined libraries. The file has been saved to the migration package
 
     ```bash
-    sudo tar -xvf /shared/gelcontent/gelcorp/migration-package/customerData/viya/intviya02.race.sas.com-opt-sas-viya-config-etc.tgz --strip-components=2 -C /tmp compsrv/default/autoexec_usermods.sas; sudo chmod 777 /tmp/autoexec_usermods.sas; cat /tmp/autoexec_usermods.sas
+    sudo tar -xvf ${PACKAGEDIR}/customerData/viya/server35.demo.sas.com-opt-sas-viya-config-etc.tgz --strip-components=2 -C /tmp compsrv/default/autoexec_usermods.sas; sudo chmod 777 /tmp/autoexec_usermods.sas; cat /tmp/autoexec_usermods.sas
     ```
     Expected output:
     ```log
@@ -128,8 +131,8 @@ In Viya 3.5 usermod files that customized server startup were stored in files on
 1. Run the following code and review the list of all the usermods files stored in the migration package.
 
     ```sh
-    gunzip < /shared/gelcontent/gelcorp/migration-package/customerData/viya/intviya02.race.sas.com-opt-sas-viya-config-etc.tgz | tar tf - | grep -E 'usermods|sas' > /tmp/intviya02-config.txt
-    cat  /tmp/intviya02-config.txt
+    gunzip < ${PACKAGEDIR}/customerData/viya/server35.demo.sas.com-opt-sas-viya-config-etc.tgz | tar tf - | grep -E 'usermods|sas' > /tmp/server35-config.txt
+    cat  /tmp/server35-config.txt
     ```
     Expected output:
     ```log
@@ -138,27 +141,33 @@ In Viya 3.5 usermod files that customized server startup were stored in files on
     batchserver/default/autoexec_usermods.sas
     batchserver/default/batchserver_usermods.sh
     batchserver/default/sasv9_usermods.cfg
+    cas/default/cas_usermods.settings
+    cas/default/casconfig_usermods.lua
+    cas/default/casstartup_usermods.lua
+    cas/default/node_usermods.lua
     compsrv/default/autoexec.sas
     compsrv/default/autoexec_usermods.sas
     compsrv/default/sasv9_usermods.cfg
     evmsvrops/autoexec.sas
     evmsvrops/autoexec_sas_studio.sas
     spawner/default/spawner_usermods.sh
+    sysconfig/cas/default/sas-cas-usermods
     sysconfig/compsrv/default/sas-compsrv
     workspaceserver/default/autoexec.sas
     workspaceserver/default/autoexec_deployment.sas
     workspaceserver/default/autoexec_usermods.sas
     workspaceserver/default/sasv9_usermods.cfg
     workspaceserver/default/workspaceserver_usermods.sh
+
     ```
 
 1. Restore the usermods files to a directory. This step creates all the usermods files in a sub-directory of the current directory.
 
     ```sh
-    mkdir -p /tmp/intviya02myfiles
-    cd /tmp/intviya02myfiles
-    sudo gunzip < /shared/gelcontent/gelcorp/migration-package/customerData/viya/intviya02.race.sas.com-opt-sas-viya-config-etc.tgz | tar xf - --files-from=/tmp/intviya02-config.txt
-    ls -alR /tmp/intviya02myfiles/
+    mkdir -p /tmp/server35myfiles
+    cd /tmp/server35myfiles
+    sudo gunzip < ${PACKAGEDIR}/customerData/viya/server35.demo.sas.com-opt-sas-viya-config-etc.tgz | tar xf - --files-from=/tmp/server35-config.txt
+    ls -alR /tmp/server35myfiles/
     ```
     Expected output:
     ```log
@@ -269,7 +278,7 @@ In SAS Viya 4, server startup configuration files for CAS and Compute sessions a
     sas-viya  configuration configurations update --file /tmp/compute-autoexec.json
     ```
 
-### OPTIONAL: Updatethe Compute Autoexec in SAS Environment Manager
+### OPTIONAL: Update the Compute Autoexec in SAS Environment Manager
 
 In the previous step we used the configuration CLI. This step is **optional** and is provided here to show you how you would update the compute autoexec in SAS Environment Manager.
 
@@ -334,7 +343,7 @@ For the HR data CASLIB, during packaging we set the gatherTables attribute which
 1. View the permissions.
 
     ```bash
-    sudo ls -al /shared/gelcontent/gelcorp/hr
+    sudo ls -al /workshop/gelcontent/gelcorp/hr
     ```
 
     Notice the the ownership and permissions are different.
@@ -355,9 +364,9 @@ For the HR data CASLIB, during packaging we set the gatherTables attribute which
  2. Fix the ownership and permissions on the directory and its content.
 
     ```bash
-    sudo chown -R sas:HR /shared/gelcontent/gelcorp/hr/data
-    sudo chmod -R 775 /shared/gelcontent/gelcorp/hr/data
-    sudo ls -al /shared/gelcontent/gelcorp/hr
+    sudo chown -R sas:HR /workshop/gelcontent/gelcorp/hr/data
+    sudo chmod -R 775 /workshop/gelcontent/gelcorp/hr/data
+    sudo ls -al /workshop/gelcontent/gelcorp/hr
     ```
     Expected output:
     ```log

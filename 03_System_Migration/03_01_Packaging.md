@@ -394,6 +394,8 @@ Running the playbook without any tags will perform an inventory scan, a backup o
     ```
 
 1. On `server35` Copy the migration package to a directory that is shared with the Viya server.
+
+Can I just create the package on /srv/nfs/migrationpackage/
    
     ```sh
     cp -r /gelcontent/gelcorp/migration-package/* /srv/nfs/migrationpackage/
