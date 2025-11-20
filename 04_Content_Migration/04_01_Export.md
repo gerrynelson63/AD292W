@@ -150,7 +150,7 @@ Visual Analytics **Report Data Views** and report **templates** are stored in th
     echo $folderid
     ```
 
-1. Pass the folder id to the transfer plug-in's export command.  Name the transfer package using the folderid of the folder we are exporting. This will make it easy to automate the retrieval of the package.
+1. To export the folder and its content pass the folder id to the transfer plug-in's `export` command. Name the transfer package using the folderid of the folder we are exporting. This will make it easy to automate the retrieval of the package.
 
     ```bash
     sas-admin --output text transfer export -u /folders/folders/$folderid --name SalesContent$folderid
@@ -180,7 +180,7 @@ Visual Analytics **Report Data Views** and report **templates** are stored in th
     echo "Package with id" $packageid" downloaded to SalesContent.json."
     ```
 
-1. Verify that the package file was downloaded.
+1. Verify that the package file was downloaded. Notice that the CLI created the package on the Linux server.
 
     ```sh
     ls -al /tmp/viyapackages/SalesContent*.json
@@ -205,7 +205,7 @@ In SAS Viya, a uniform resource identifier (URI) is used to identify unique reso
 
 In this step you will use the sas-admin CLI to export the custom groups for HR and Sales modelers.
 
-1. The first step in exporting content that is not located in folders is to determine the URIs of the objects you wish to export. One way to list URIs is to use the sas-admin plug-in that manages the type of content you want to identify. When using the sas-admin CLI, set output type to **fulljson** to list all attributes for the objects acted upon by the command.  For example, run the following command to list the JSON for all of the groups whose name contains the string **Modelers**.   Each group appears as a separate entry in the items array.  Notice also that the URI for each group is repeated in each entry in the links array. In the output, you should be able to identify the URI **/identities/groups/HRModelers** for the HR model users and **/identities/groups/SalesModelers** for the Sales model users.
+1. The first step in exporting content that is not located in folders is to determine the URIs of the objects you wish to export. One way to list URIs is to use the sas-admin plug-in that manages the type of content you want to identify. When using the sas-admin CLI, set output type to `fulljson` to list all attributes for the objects acted upon by the command.  For example, run the following command to list the JSON for all of the groups whose name contains the string **Modelers**.   Each group appears as a separate entry in the items array.  Notice also that the URI for each group is repeated in each entry in the links array. In the output, you should be able to identify the URI **/identities/groups/HRModelers** for the HR model users and **/identities/groups/SalesModelers** for the Sales model users.
 
     ```bash
     sas-admin --output fulljson identities list-groups --name-contains "Modelers"
@@ -257,7 +257,7 @@ In this step you will use the sas-admin CLI to export the custom groups for HR a
     >
     > The items array in a request file can contain the URIs of any resource supported by the transfer CLI. It is therefore possible to combine URIs for reports, data plans, folders, rules, jobs, job flows, and custom groups in one single request.
 
-1. Use the `sas-admin transfer` plug-in with the **--request** parameter to export a package containing the objects defined in `~/tmp/request_hrgroups.json`.
+1. Use the `sas-admin transfer` plug-in with the `**--request**` parameter to export a package containing the objects defined in `~/tmp/request_hrgroups.json`.
 
     ```bash
     sas-admin --output text transfer export --request @/tmp/request_modelers.json
@@ -293,6 +293,7 @@ In this step you will use the sas-admin CLI to export the custom groups for HR a
     ```
 
     ```json
+    Partial Output
     {
     "id": "82397b75-56de-40b3-86ae-b203edbb5dee",
     "version": 1,
@@ -337,13 +338,13 @@ In this step you will use the sas-admin CLI to export the custom groups for HR a
               "uri": "/identities/groups/SalesModelers",
               "type": "application/vnd.sas.identity.group.summary"
 
-    Partial Output
+    ...
     ```
 ### Export CAS Libraries using CLI
 
-CAS library definitions can be exported using the CAS plugin of the sas-admin CLI. 
+CAS libraries are not stored in folders. There definitions are store in the CAS permstore, a file that contains the CAS metadata. CAS library definitions can be exported using the `cas` plugin of the sas-admin CLI. 
 
-1. Use the sas-admin CLI to examine the CAS libraries defined in the source environment.
+1. Use the sas-admin CLI to examine the CAS libraries for gelcontent defined in the source environment.
 
     ```bash
     sas-admin --output text cas caslibs list --server=* -path-contains gelcontent
@@ -359,13 +360,13 @@ CAS library definitions can be exported using the CAS plugin of the sas-admin CL
     cas-shared-default   salesmodels      PATH          gelcontent sales models   global   /gelcontent/gelcorp/sales/models/
     ```
 
-1. Export the **Sales** CAS library into the package file `/tmp/viyapackages/salescaslib.json`.
+1. Export the **Sales** CAS library into the file `/tmp/viyapackages/salescaslib.json`.
 
     ```bash
     sas-admin --output json cas caslibs show-info --name "salesdl" --server=cas-shared-default > /tmp/viyapackages/salescaslib.json
     ```
 
-1. Check that the export was successful. The jq query should return the name of the caslib. If it does not then check the contents of the file, it is likely the export failed.
+1. Because we are piping the output to a file it there is a problem with the command we will not know. Check that the export was successful. The jq query will read the output and should return the name of the caslib. If it does not then check the contents of the file, it is likely the export failed.
 
     ```sh
     cat /tmp/viyapackages/salescaslib.json | jq '.name'
@@ -393,15 +394,15 @@ CAS library definitions can be exported using the CAS plugin of the sas-admin CL
 
 ### Export CAS Library Authorization using the CLI
 
-Use the `sas-admin` CLI to export CAS library access controls to package files.
+CAS authoirization settings can be exported. Use the `sas-admin` CLI to export CAS library access controls to package files.
 
-1. CAS library access controls can exported separately. Use the CAS plug-in's **list-controls** option to export access controls for the Sales CAS library and direct the output to a JSON file.
+1. CAS library access controls can exported separately. Use the CAS plug-in's `**list-controls**` option to export access controls for the Sales CAS library and direct the output to a JSON file.
 
     ```bash
     sas-admin --output json cas caslibs list-controls --server cas-shared-default --name "salesdl" > /tmp/viyapackages/salescasauths.json
     ```
 
-1. Use the CAS plug-in's **list-controls** option to export access controls for the HR CAS library and direct the output to a JSON file.
+1. Use the CAS plug-in's `**list-controls**` option to export access controls for the HR CAS library and direct the output to a JSON file.
 
     ```bash
     sas-admin --output json cas caslibs list-controls --server cas-shared-default --name "hrdl" > /tmp/viyapackages/hrcasauths.json
@@ -413,16 +414,50 @@ Use the `sas-admin` CLI to export CAS library access controls to package files.
     cat /tmp/viyapackages/salescasauths.json | jq
     ```
 
+    Expected output (partial)
+
+    ```log
+    {
+    "items": [
+        {
+        "identity": "geladm",
+        "identityType": "user",
+        "permission": "readInfo",
+        "type": "grant",
+        "version": 1
+        },
+        {
+        "identity": "geladm",
+        "identityType": "user",
+        "permission": "select",
+        "type": "grant",
+        "version": 1
+        },
+        {
+        "identity": "geladm",
+        "identityType": "user",
+        "permission": "insert",
+        "type": "grant",
+        "version": 1
+    ...
+
+    ```
+
 ## Export Configuration: Compute Server Autoexec
 
-1. Use the configuration plug-in of the sas-admin cli to export the compute configuration.
-   
-   ```bash
-   mkdir -p /tmp/configuration
-   sas-admin configuration configurations download -d sas.compute.server -s compute > /tmp/configuration/compute_config.json
-   ```
+In SAS Viya 3.5 server configuration files are stored on the file system. In SAS Viya 4 they are stored in the Infrastucture Data Server. We can copy these files and load them in to the SAS Viya 4 environment.
 
- 1. Review the exported configuration.
+
+1. Copy the SAS Viya 3.5 autoexec usermods. On `server35`.
+   
+    
+    ```bash
+    mkdir -p /tmp/configuration
+    cp /opt/sas/viya/config/etc/compsrv/default/autoexec_usermods.sas /tmp/configuration/compute_config.json
+
+    ```
+
+ 1. Review the file.
 
     ```sh
     cat /tmp/configuration/compute_config.json | jq
@@ -432,7 +467,7 @@ Use the `sas-admin` CLI to export CAS library access controls to package files.
 
 In Scheduling Manager we have a Job flow defined. The job flow was created from four job definitions and includes 4 job requests. The job definitions exist in folders and have been exported earlier with the rest of the folder content. In this section we will export other resources that make up the flow such as jobs and job requests.
 
-  ![Import details](images/05_04_001.png)
+    ![Import details](images/05_04_001.png)
 
 ### Export Job Flow and its Components
 
@@ -440,26 +475,26 @@ In Scheduling Manager we have a Job flow defined. The job flow was created from 
 
 1.  Create a request file containing all of the URIs.
 
-     ```bash
-     tee /tmp/request_jobflow.json > /dev/null <<EOF
-     {
-     "version": 1,
-     "name": "hrflow",
-     "description": "HR Flow and Dependent Objects",
-     "items": [
-            "/jobExecution/jobRequests/22c6cc7d-def4-4cc4-84ac-f2b2034129db",
-            "/jobExecution/jobRequests/3542cb95-60cc-4f61-a326-52b14fd0806c",
-            "/jobExecution/jobRequests/7503d138-1ed7-4e99-a65f-020a7189a82d",
-            "/jobExecution/jobRequests/568be1c9-a797-4d55-bce7-11fc906ad85c",
-            "/jobFlowScheduling/flows/a521a725-d895-439d-99e6-4a9041b1eaa5",
-            "/jobFlowScheduling/jobs/97f24da6-2ee1-4c56-ad20-35a20752b2d0",
-            "/jobFlowScheduling/jobs/f9cbcd09-17f3-4ac3-9001-1ec458231cf9",
-            "/jobFlowScheduling/jobs/f56b989d-8f84-4268-b9bb-2cb0144dc070",
-            "/jobFlowScheduling/jobs/c3f41e26-5be0-4b4b-857a-57ef895554ed"
-         ]
-     }
-     EOF
-     ```
+    ```bash
+    tee /tmp/request_jobflow.json > /dev/null <<EOF
+    {
+    "version": 1,
+    "name": "hrflow",
+    "description": "HR Flow and Dependent Objects",
+    "items": [
+        "/jobExecution/jobRequests/22c6cc7d-def4-4cc4-84ac-f2b2034129db",
+        "/jobExecution/jobRequests/3542cb95-60cc-4f61-a326-52b14fd0806c",
+        "/jobExecution/jobRequests/7503d138-1ed7-4e99-a65f-020a7189a82d",
+        "/jobExecution/jobRequests/568be1c9-a797-4d55-bce7-11fc906ad85c",
+        "/jobFlowScheduling/flows/a521a725-d895-439d-99e6-4a9041b1eaa5",
+        "/jobFlowScheduling/jobs/97f24da6-2ee1-4c56-ad20-35a20752b2d0",
+        "/jobFlowScheduling/jobs/f9cbcd09-17f3-4ac3-9001-1ec458231cf9",
+        "/jobFlowScheduling/jobs/f56b989d-8f84-4268-b9bb-2cb0144dc070",
+        "/jobFlowScheduling/jobs/c3f41e26-5be0-4b4b-857a-57ef895554ed"
+        ]
+    }
+    EOF
+    ```
 
 1. Now you can use the `sas-admin transfer` CLI with the -**-request** parameter to create an export package containing the objects defined in `/tmp/request_jobflow.json`.
 
@@ -506,9 +541,9 @@ In Scheduling Manager we have a Job flow defined. The job flow was created from 
 
 1. In the **Scheduling** tab, add the **ID** column to the table and move it up to follow the **Name** column.
 
-   ![Import details](images/05_04_002.png)
+    ![Import details](images/05_04_002.png)
 
-   The ID value is the unique identifier for each job request that will serve as the last level of the URI.
+    The ID value is the unique identifier for each job request that will serve as the last level of the URI.
 
 1. As an alternative, you can also use the `sas-admin job` plug-in to list the job requests and their Id’s.
 
