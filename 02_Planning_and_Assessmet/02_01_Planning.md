@@ -3,15 +3,20 @@
  #  Plan the Migration from Viya 3.5 <!-- omit in toc -->
 
 - [Assess the Source Environment](#assess-the-source-environment)
+  - [Install and run System Evaluation and Inventory](#install-and-run-system-evaluation-and-inventory)
+  - [Install and run Code Check](#install-and-run-code-check)
 - [Review the Reports](#review-the-reports)
   - [System Evaluation](#system-evaluation)
   - [Inventory](#inventory)
+  - [Code Check](#code-check)
 - [Wrap Up](#wrap-up)
 
 
 > NOTE: You can view a demo of the analyzing and packaging of Viya 3.x [here](https://youtu.be/Ak70uif8OjA)
 
 ## Assess the Source Environment
+
+### Install and run System Evaluation and Inventory
 
  SAS Viya 3 Content Assessment is designed to help organizations evaluate and prepare their SAS Viya 3 environment for migration to SAS Viya 4. There are currently two applications available in SAS Viya 3 Content Assessment: `Inventory` and `System Evaluation`. In this section we will run those applications.
 
@@ -241,6 +246,55 @@
     ```
 
 
+### Install and run Code Check
+
+Code check examines SAS code for compatibility with SAS Viya. The statements in your SAS programs are analyzed, and information is provided about incompatibilities, library engines, warnings, and hardcoded paths.
+
+1. Unpack the application
+   
+    ```sh
+     tar -xvf /mnt/workshop_files/viya3contentassessment/SASViya3ContentAssessment.tgz -C /root/viya/sas_viya_playbook/
+     ```
+
+1.  Update the configuration
+
+    ```sh
+    cp /root/viya/sas_viya_playbook/viya3_ca_vars.yml //root/viya/sas_viya_playbook/viya3_ca_vars.yml.orig
+
+    tee /root/viya/sas_viya_playbook/viya3_ca_vars.yml > /dev/null << EOF
+    # A directory to store the various content assessment results in ca_results/.
+    # Sub-directories will be created in this location to organize:
+    #   ca_results/<datamart_type> - contains the report for this datamart_type
+    caResultsLocation: /gelcontent/gelcorp/
+
+    # The target host is defined in the ComputeServer or Programming host groups within the inventory.ini
+    # file. This is the host where SAS will be executed. Content Assessment requires all data be
+    # centralized on one host to create a published, or merged, data set. This process will consume
+    # additional resources on this host. Depending on the data size, this process may consume additional
+    # resources on the host.
+    sasPublishHost: deployTarget
+
+    # Content Assessment Applications
+    # The following is the list of SAS Viya 3 Content Assessment applications that will be
+    # executed by default. In the event you do not wish to execute every application
+    # shown below, you can change the corresponding environment variable value to false.
+    runCodeCheck: true
+    EOF
+
+1.  Run the playbook.
+
+    ```sh
+    cd /root/viya/sas_viya_playbook
+    ansible-playbook viya3-content-assessment.yml
+
+    ```
+7. The code check report is delivered is included with the playbook. In this step the reports are imported to Viya 3.5.
+
+    ```sh
+    /root/pyviyatools/loginviauthinfo.py
+    /root/pyviyatools/importpackages.py -d caResultsLocation/ca_results/codecheck -q
+    ```
+
 ## Review the Reports
 
 
@@ -336,6 +390,7 @@
     ![](../images/inventory_008.png)
 
 
+### Code Check
 
 ## Wrap Up
 SAS Viya 3.5 Content Assessment is designed to help organizations evaluate and prepare their SAS Viya 3 environment for migration to SAS Viya 4.
