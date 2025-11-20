@@ -1,58 +1,61 @@
 ![Global Enablement & Learning](https://gelgitlab.race.sas.com/GEL/utilities/writing-content-in-markdown/-/raw/master/img/gel_banner_logo_tech-partners.jpg)
 
-# Import Content to the Target Environment
-- [Import Content to the Target Environment](#import-content-to-the-target-environment)
-  - [Introduction](#introduction)
-  - [Setup](#setup)
-  - [Import Configuration and Data](#import-configuration-and-data)
-    - [Import Identity Information](#import-identity-information)
-    - [Import CAS Libraries](#import-cas-libraries)
-    - [Import CASLIB Authorization](#import-caslib-authorization)
-  - [Import Content](#import-content)
-    - [Import HR Content using SAS Environment Manager](#import-hr-content-using-sas-environment-manager)
-    - [Import Sales Content using CLI](#import-sales-content-using-cli)
-    - [Automated Import from a Directory with pyviyatools](#automated-import-from-a-directory-with-pyviyatools)
-    - [Import Sales Model Repository and Models in EV (OPTIONAL)](#import-sales-model-repository-and-models-in-ev-optional)
-    - [Import the Job Flow in EV (OPTIONAL)](#import-the-job-flow-in-ev-optional)
+# Import Content to the edu Environment <!-- omit in toc -->
+- [Introduction](#introduction)
+- [Setup](#setup)
+- [Import Configuration and Data](#import-configuration-and-data)
+  - [Import Identity Information](#import-identity-information)
+  - [Import CAS Libraries](#import-cas-libraries)
+  - [Import CASLIB Authorization](#import-caslib-authorization)
+- [Import Content](#import-content)
+  - [Import HR Content using SAS Environment Manager](#import-hr-content-using-sas-environment-manager)
+  - [Import Sales Content using CLI](#import-sales-content-using-cli)
+  - [Automated Import from a Directory with pyviyatools](#automated-import-from-a-directory-with-pyviyatools)
+  - [Import Sales Model Repository and Models in EV (OPTIONAL)](#import-sales-model-repository-and-models-in-ev-optional)
+  - [Import the Job Flow in EV (OPTIONAL)](#import-the-job-flow-in-ev-optional)
+- [Wrap-up](#wrap-up)
+
 ## Introduction
 
-In this exercise you will import content into the target environment using both SAS Environment Manager as well as the sas-viya CLI.
+In this exercise you will import content into the edu environment using both SAS Environment Manager as well as the sas-viya CLI.
 
 ## Setup
 
-1. In a Remote Desktop Manager session on **sasnode01** set environment variables to refer to the target deployment namespace and authenticate.
+1. In a Remote Desktop Manager connect to `server.demo.sas.com' using the connection `server -SSH`.
+   
+2. Set environment variables to refer to the edu deployment namespace and authenticate.
 
-   <!---
-   ```bash
-   source  /home/cloud-user/.bashrc
-   ```
-   --->
+    <!---
+    ```bash
+    source  /home/cloud-user/.bashrc
+    ```
+    --->
 
-   ```bash
-   gel_setCurrentNamespace target
-   export SAS_CLI_PROFILE=${current_namespace}
-   export SSL_CERT_FILE=~/.certs/${current_namespace}_trustedcerts.pem
-   export REQUESTS_CA_BUNDLE=${SSL_CERT_FILE}
-   /opt/pyviyatools/loginviauthinfo.py
-   cd ~/project/deploy/${current_namespace}
-   ```
+    ```bash
+    gel_setCurrentNamespace edu
+    export SAS_CLI_PROFILE=${current_namespace}
+    export SSL_CERT_FILE=~/.certs/${current_namespace}_trustedcerts.pem
+    export REQUESTS_CA_BUNDLE=${SSL_CERT_FILE}
+    /opt/pyviyatools/loginviauthinfo.py
+    cd ~/project/deploy/${current_namespace}
+    ```
 
     ```log
-    Logging in with profile:  target
-    Getting Credentials for: target.pdcesx03180.race.sas.com
-    Enter credentials for https://target.pdcesx03180.race.sas.com:
+    Logging in with profile:  edu
+    Getting Credentials for: edu.pdcesx03180.race.sas.com
+    Enter credentials for https://edu.pdcesx03180.race.sas.com:
     Login succeeded. Token saved.
     ```
 
-1. In a Remote Desktop Manager session on **sasnode01**, generate the URL for SAS Environment Manager and logon as `geladm : lnxsas`.
+3. In a Remote Desktop Manager session on **server**, generate the URL for SAS Environment Manager and logon as `geladm : lnxsas`.
 
     ```sh
-    gellow_urls | grep -E "target" | grep -E "SAS Environment Manager"
+    gellow_urls | grep -E "edu" | grep -E "SAS Environment Manager"
     ```
 
-   >**IMPORTANT!**
-   >
-   >Make sure SAS Environment Manager displays with a **dark theme** when you logon.  If it has a light background that probably means that you have logged in to the source environment (**from35**) instead of the target environment (**target**).
+    >**IMPORTANT!**
+    >
+    >Make sure SAS Environment Manager displays with a **dark theme** when you logon.  If it has a light background that probably means that you have logged in to the Viya 3.5 environment (**server35**) instead of the SAS Viya edu environment (**edu**).
 
 ## Import Configuration and Data
 
@@ -62,31 +65,31 @@ Before importing content, you should import identities, configuration, and data 
 
 The first thing we will import are the identities of users and groups.  These must be present before importing rules and authorization settings. You can use the SAS Environment Manager import facility to import objects that do not exist in folders.
 
-1. Open the **Import** page in SAS Environment Manager.
+1. Open the `Import` page in SAS Environment Manager.
 
-1. From the **Import** tab, open the `C:\Users\student\Downloads\modelers.json` import file.
+1. From the `Import` tab, open the `C:\Users\student\Downloads\modelers.json` import file.
 
 1. You should see two custom groups listed from the package.
 
-1. Select **Mapping**. In this case, there is nothing to map.
+1. Select `Mapping`. In this case, there is nothing to map.
 
-1. Select **Preview** and review the import summary.
+1. Select `Preview` and review the import summary.
 
-1. Select **Import** to execute the import process.
+1. Select `Import` to execute the import process.
 
-1. On the **Results** screen, expand **Import Details**. In the table, add the **URI** column to the display and move it up to follow the Path column.
+1. On the `Results` screen, expand `Import Details`. In the table, add the **URI** column to the display and move it up to follow the Path column.
 
    > NOTE: Adding the URI column to the display helps in identifying the Viya content that is created by the import process.
 
    ![Import details](images/05_06_001.png)
 
-1. Open the **Users** page and verify that the imported custom groups have been created and that the two groups have members.  In the GELCorp company, all HR users have names beginning with 'H' and all Sales users have names beginning with 'S'.  Relying on this pattern, does it look like the **HR Modelers** and **Sales Modelers** groups have appropriate members?
+1. Open the `Users` page and verify that the imported custom groups have been created and that the two groups have members.  In the GELCorp company, all HR users have names beginning with 'H' and all Sales users have names beginning with 'S'.  Relying on this pattern, does it look like the **HR Modelers** and **Sales Modelers** groups have appropriate members?
 
 ### Import CAS Libraries
 
 The next thing you will import will be the CAS libraries.  The actual data files are located in persistent volumes that have been attached to the CAS Server pods.  This step will import the CAS library definitions that allow CAS to access the physical data files.
 
-1. In Remote Desktop Manager session on **sasnode01**, import the `/tmp/viya4packages/hrcaslib.json` package file containing the HR CAS library definition.
+1. In Remote Desktop Manager session on `server`, import the `/tmp/viya4packages/hrcaslib.json` package file containing the HR CAS library definition.
 
     ```bash
     sas-viya cas caslibs create path --source-file /tmp/viya4packages/hrcaslib.json
@@ -148,7 +151,7 @@ The next thing you will import will be the CAS libraries.  The actual data files
 
 Now that the CAS libraries exist, you can import CAS authorization rules.
 
-1. To import caslib authorizations, use the **replace-controls** parameter on the command to overwrite the access controls for the caslibs with the settings from the JSON files.
+1. To import caslib authorizations, use the `replace-controls` parameter on the command to overwrite the access controls for the caslibs with the settings from the JSON files.
 
     ```bash
     sas-viya cas caslibs replace-controls --server cas-shared-default --name "hrdl" --force --source-file /tmp/viya4packages/hrcasauths.json
@@ -168,7 +171,7 @@ Now that the CAS libraries exist, you can import CAS authorization rules.
     The specified direct access controls have successfully replaced the existing direct access controls on the caslib "salesdl".
     ```
 
-1. Open the **Data** page and from the **Data Sources** list, right-click on **hrdl** and select **View authorization**.  Confirm that HR users have **Select** and **Promote** permissions and that Sales users do not have **Select** permission.
+1. Open the `Data` page and from the `Data Sources` list, right-click on `hrdl` and select `View authorization`.  Confirm that HR users have `Select` and **Promote** permissions and that Sales users do not have **Select** permission.
 
    ![hrdl authorizations](images/05_06_004.png)
 
@@ -180,15 +183,15 @@ With identities, CAS libraries, and authorizations in place, you can now import 
 
 ### Import HR Content using SAS Environment Manager
 
-1. Open the **Import** page and select the **Import** tab.
+1. Open the `Import` page and select the `Import` tab.
 
-1. Select the **Source** panel.
+1. Select the `Source` panel.
 
-1. If the name of the previous import package is still displayed, click the **Reset** button.
+1. If the name of the previous import package is still displayed, click the `Reset` button.
 
 1. Open the `C:\Users\student\Downloads\HRContent.json` import file.
 
-1. On the **Source** panel, review the content contained in the package. Select each item to see its type in the **Properties** pane and its dependent items.
+1. On the `Source` panel, review the content contained in the package. Select each item to see its type in the `Properties` pane and its dependent items.
 
    * Folder
    * Authorization Rule
@@ -197,33 +200,33 @@ With identities, CAS libraries, and authorizations in place, you can now import 
    * SAS Studio Flow
    * SAS Studio Query
 
-1. Select the **Mapping** panel and review the mapped values. Switch to the **Tables** tab and verify that all tables are mapped. You may need to expand the **hrdl** CAS library to see invididual tables.  If any tables are unmapped, map them to like-named tables that should already exist in the CAS library.
+1. Select the `Mapping` panel and review the mapped values. Switch to the `Tables` tab and verify that all tables are mapped. You may need to expand the **hrdl** CAS library to see invididual tables.  If any tables are unmapped, map them to like-named tables that should already exist in the CAS library.
 
-   > NOTE: there appears to be some new problems in 2021.2.2 in this process. Ignore the HRLIB caslib and the items in the **Other** panel.
+    > NOTE: there appears to be some new problems in 2021.2.2 in this process. Ignore the HRLIB caslib and the items in the **Other** panel.
 
-1. When the mappings are complete, click the **Save** button to save the mapped values to the **System Default** mapping set.
+1. When the mappings are complete, click the `Save` button to save the mapped values to the **System Default** mapping set.
 
-1. Select the **Preview** panel and review the content that will be imported.
+1. Select the `Preview` panel and review the content that will be imported.
 
-   ![Import details](images/05_06_002.png)
+    ![Import details](images/05_06_002.png)
 
-1. Click the **Import** button to import the HR content.
+1. Click the `Import` button to import the HR content.
 
-1. On the **Results** panel, expand **Import Details** and add the **URI** column to the table display.
+1. On the `Results` panel, expand `Import Details` and add the **URI** column to the table display.
 
    > NOTE: Adding the URI column to the display helps to identify the Viya content that is created by the import process.
 
 1. Review the import details. Compare the **Type** and **URI** columns to help understand which services manage which objects.
 
-   ![Import details](images/05_06_003.png)
+    ![Import details](images/05_06_003.png)
 
 ### Import Sales Content using CLI
 
 You could repeat the same steps to import the Sales content but in this next section, you are going to use the `sas-viya transfer` CLI to import content.  The net results are exactly the same but in some cases, it might be advantageous to use the CLI approach, especially if you want to automate the import of content.
 
-1. In the preparation step you uploaded the `SalesContent.json` package to the SAS Web Infrastructure Data Server. In a Remote Deskstop Manager sessionon **sasnode01**, find the id of the Sales package and then store it in a variable as you will need the id when using the CLI for import.  Verify that the variable value matches the id of the SalesContent package.
+1. In the preparation step you uploaded the `SalesContent.json` package to the SAS Web Infrastructure Data Server. In a Remote Deskstop Manager session on **server**, find the id of the Sales package and then store it in a variable as you will need the id when using the CLI for import.  Verify that the variable value matches the id of the SalesContent package.
 
-1. Find the packag in the SAS Infrastructure Data Server.
+1. Find the package in the SAS Infrastructure Data Server.
 
     ```bash
     sas-viya --output text transfer list --filter "startsWith(name,SalesContent)"
@@ -302,13 +305,13 @@ You could repeat the same steps to import the Sales content but in this next sec
 
 1. Import all packages in the directory
 
-   ```sh
-   /opt/pyviyatools/importpackages.py -d /tmp/mypackages/ -q
-   ```
-   Expected output:
-   ```log
-   Partial output...
-   4     SAS Visual Analytics                   folder                                        Completed   /folders/folders/f865778e-db27-4b4a-be3d-6322bd4ff81d
+    ```sh
+    /opt/pyviyatools/importpackages.py -d /tmp/mypackages/ -q
+    ```
+    Expected output:
+    ```log
+    Partial output...
+    4     SAS Visual Analytics                   folder                                        Completed   /folders/folders/f865778e-db27-4b4a-be3d-6322bd4ff81d
     5     275dab06-4855-46ba-98bf-d16c0a0699b7   application/vnd.sas.authorization.rule+json   Completed   /authorization/rules/275dab06-4855-46ba-98bf-d16c0a0699b7
     6     Products                               folder                                        Completed   /folders/folders/6ca2fcaa-49ae-496a-9150-43e43f328051
     7     713be3d3-1345-4f69-bf97-5a884945e2ad   application/vnd.sas.authorization.rule+json   Completed   /authorization/rules/713be3d3-1345-4f69-bf97-5a884945e2ad
@@ -322,47 +325,47 @@ You could repeat the same steps to import the Sales content but in this next sec
 
 Return to SAS Environment Manager to import the Sales Model Repository and models.
 
-1. Open the **Import** page and select the **Import** tab.
+1. Open the `Import` page and select the `Import` tab.
 
-2. Select the **Source** panel.
+2. Select the `Source` panel.
 
-3. If the name of the previous import package is still displayed, click the **Reset** button.
+3. If the name of the previous import package is still displayed, click the `Reset` button.
 
 4. Open the file `C:\Users\student\Downloads\SalesModelRepository.json`.
 
 5. What type of objects are included in the Sales Model Repository?
 
-6. Select the **Mapping** panel.  For this package, there is not content that requires mapping.
+6. Select the `Mapping` panel.  For this package, there is not content that requires mapping.
 
-7. Select the **Preview** panel and then click the **Import** button.
+7. Select the `Preview` panel and then click the `Import` button.
 
 8. TEMPORARY: Import of **Authorization rules** does not complete. If all other content types are complete, click **STOP** and continue with the hands-on.
 
 9. Review the results of the import. There may be one conflict for a folder that already exists but you can ignore that for now.
 
-10. Open the **Content** page and verify that the Sales model repository has been created in `/SAS Content/Model Repositories`.
+10. Open the `Content` page and verify that the Sales model repository has been created in `/SAS Content/Model Repositories`.
 
 ### Import the Job Flow in EV (OPTIONAL)
 
 The final task will be to import the job flow you exported from the source environment.  You will use SAS Environment Manager for this step.
 
-1. Open the **Import** page and select the **Import** tab.
+1. Open the `Import` page and select the `Import` tab.
 
-1. Select the **Source** panel.
+2. Select the `Source` panel.
 
-1. If the name of the previous import package is still displayed, click the **Reset** button.
+3. If the name of the previous import package is still displayed, click the **Reset** button.
 
-1. Open the file `C:\Users\student\Downloads\jobflow.json`.
+4. Open the file `C:\Users\student\Downloads\jobflow.json`.
 
-1. What type of objects are included in the package?
+5. What type of objects are included in the package?
 
-1. Select the **Mapping** panel.  For this package, there is not content that requires mapping.
+6. Select the `Mapping` panel.  For this package, there is not content that requires mapping.
 
-1. 1. Select the **Preview** panel and then click the **Import** button.
+7. 1. Select the `Preview` panel and then click the `Import` button.
 
-1. Review the results of the import.  Click the **View log** button to scan the log messages from the import job.
+8. Review the results of the import.  Click the `View log` button to scan the log messages from the import job.
 
-1. Open the **Jobs and Flows** page and use the **Scheduling** tab to verify that the Job Flow and Job Requests were created.
+9. Open the `Jobs and Flows` page and use the `Scheduling` tab to verify that the Job Flow and Job Requests were created.
    
     <!---
     ```bash
@@ -376,3 +379,5 @@ The final task will be to import the job flow you exported from the source envir
     /opt/pyviyatools/importpackages.py -d /tmp/mypackages/ -q
     ```
     -->
+
+## Wrap-up

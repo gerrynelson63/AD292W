@@ -1,28 +1,26 @@
 ![Global Enablement & Learning](https://gelgitlab.race.sas.com/GEL/utilities/writing-content-in-markdown/-/raw/master/img/gel_banner_logo_tech-partners.jpg)
 
-# Export Content From the Source Environment
+# Export Content From the Source Environment <!-- omit in toc -->
 
-- [Export Content From the Source Environment](#export-content-from-the-source-environment)
-  - [Introduction](#introduction)
-  - [Export Analytic Content](#export-analytic-content)
-    - [Export using Environment Manager Export](#export-using-environment-manager-export)
-  - [Export Folders and Content](#export-folders-and-content)
-    - [Export HR Content using SAS Environment Manager](#export-hr-content-using-sas-environment-manager)
-    - [Export Visual Analytics Resources](#export-visual-analytics-resources)
-    - [Export Sales Content using the sas-admin transfer CLI](#export-sales-content-using-the-sas-admin-transfer-cli)
-  - [Export Content not Stored in Folders](#export-content-not-stored-in-folders)
-    - [Export Custom Groups with the CLI](#export-custom-groups-with-the-cli)
-    - [Export CAS Libraries using CLI](#export-cas-libraries-using-cli)
-    - [Export CAS Library Authorization using the CLI](#export-cas-library-authorization-using-the-cli)
-  - [Export Configuration: Compute Server Autoexec](#export-configuration-compute-server-autoexec)
-  - [Export Jobs and Flows](#export-jobs-and-flows)
-    - [Export Job Flow and its Components](#export-job-flow-and-its-components)
-    - [How to identify the Job objects (OPTIONAL)](#how-to-identify-the-job-objects-optional)
-    - [Identify Job Flows](#identify-job-flows)
-    - [Identify Job Flows](#identify-job-flows-1)
-    - [Identify Job Actions](#identify-job-actions)
-  - [Verify Transfer Packages](#verify-transfer-packages)
-  - [Stop the from35 namespace](#stop-the-from35-namespace)
+- [Introduction](#introduction)
+- [Export Analytic Content using SAS Environment Manager](#export-analytic-content-using-sas-environment-manager)
+- [Export Folders and Content](#export-folders-and-content)
+  - [Export HR Content using SAS Environment Manager](#export-hr-content-using-sas-environment-manager)
+  - [Export Visual Analytics Resources](#export-visual-analytics-resources)
+  - [Export Sales Content using the sas-admin transfer CLI](#export-sales-content-using-the-sas-admin-transfer-cli)
+- [Export Content not Stored in Folders](#export-content-not-stored-in-folders)
+  - [Export Custom Groups with the CLI](#export-custom-groups-with-the-cli)
+  - [Export CAS Libraries using CLI](#export-cas-libraries-using-cli)
+  - [Export CAS Library Authorization using the CLI](#export-cas-library-authorization-using-the-cli)
+- [Export Configuration: Compute Server Autoexec](#export-configuration-compute-server-autoexec)
+- [Export Jobs and Flows](#export-jobs-and-flows)
+  - [Export Job Flow and its Components](#export-job-flow-and-its-components)
+  - [How to identify the Job objects (OPTIONAL)](#how-to-identify-the-job-objects-optional)
+  - [Identify Job Flows](#identify-job-flows)
+  - [Identify Job Flows](#identify-job-flows-1)
+  - [Identify Job Actions](#identify-job-actions)
+- [Verify Transfer Packages](#verify-transfer-packages)
+- [Wrap Up](#wrap-up)
 
 ## Introduction
 
@@ -30,7 +28,7 @@ In this exercise, you will export different types of SAS Viya 3.5 content using 
 
 1. In Remote Desktop Manager connect to `server35.demo.sas.com` using the connection `server35 - SSH`.
 
-2. Set environment variables and authenticate to the source environment.
+2. Set environment variables, authenticate to the Viya 3.5 environment and create a directory to store your packages.
 
     <!---
    ```bash
@@ -43,21 +41,19 @@ In this exercise, you will export different types of SAS Viya 3.5 content using 
     mkdir -p /tmp/viyapackages
     ```
 
-## Export Analytic Content
+## Export Analytic Content using SAS Environment Manager
+
+You will now export multiple Model projects from the Sales team using SAS Environment Manager. The projects will be exported from the Model Repository.
 
 1. Logon to SAS Viya 3.5 SAS Environment Manager as `geladm:lnxsas`.  
 
-### Export using Environment Manager Export
+2. Open the `Content` page and navigate to the `SAS Content > Model Repositories` folder.
 
-You will now export multiple Model projects from the Sales team using SAS Environment Manager.
+3. Right-click on the `Sales` folder and select `Export`.
 
-1. Open the **Content** page and navigate to the `SAS Content > Model Repositories` folder.
+4. Name the package file `SalesModelRepository`. When the package is created it will be downloaded to the browsers download directory. It can take a few seconds to complete the export task.
 
-2. Right-click on the `Sales` folder and select **Export**.
-
-3. Name the package file `SalesModelRepository` which will be stored in the browsers download directory. It can take a few seconds to complete the export task.
-
-4. View `C:\Users\student\Downloads\SalesModelRepository.json`.
+5. View the SAS Viya package at `C:\Users\student\Downloads\SalesModelRepository.json`.
 
     <!--
     ```bash
@@ -71,17 +67,17 @@ In this section you are going to export SAS folders and content for the HR and S
 
 ### Export HR Content using SAS Environment Manager
 
-1. Use the Applications menu to select **Manage Environment** to return to SAS Environment Manager and open the **Content** page.
+1. Use the Applications menu to select `Manage Environment` to return to SAS Environment Manager and open the `Content` page.
 
-1. Navigate to the `/SAS Content/gelcontent/GELCorp` folder.
+2. Navigate to the `SAS Content/gelcontent/GELCorp` folder.
 
-1. Right-click on the `HR` folder and select **Export**
+3. Right-click on the `HR` folder and select `Export`
 
-1. Name the package file `HRContent` which will be stored in the browser's download directory.
+4. Name the package file `HRContent`. The Viya package will be stored in the browser's download directory.
 
-1. Click **Export** (if the export is slow you can move onto the next section and come back and check the result later.)
+5. Click `Export` (if the export is slow you can move onto the next section and come back and check the result later.)
 
-1. View `C:\Users\student\Downloads\HRContent.json`.
+6. View `C:\Users\student\Downloads\HRContent.json`.
 
      <!--
     ```bash
@@ -93,9 +89,9 @@ In this section you are going to export SAS folders and content for the HR and S
 
 Visual Analytics **Report Data Views** and report **templates** are stored in the folder `/Products/SAS Visual Analytics/Resources`.  In this step you will use Environment Manager to export these items into a separate package.
 
-1. Open the **Content** page in SAS Environment Manager.
+1. Open the `Content` page in SAS Environment Manager.
 
-1. Navigate to the `/SAS Content/Products/SAS Visual Analytics` folder.  Right-click on the `Resources` folder and select **Export**.
+1. Navigate to the `/SAS Content/Products/SAS Visual Analytics` folder.  Right-click on the `Resources` folder and select `Export`.
 
 1. Name the package file `VAResources` which will be stored in the browser's download directory.
 
@@ -150,7 +146,7 @@ Visual Analytics **Report Data Views** and report **templates** are stored in th
 1. Store the Id for `/gelcontent/GELCorp/Sales` in a variable for use later. Verify that the value matches the Id value of the output of your previous command.
 
     ```bash
-    folderid=$(/opt/sas/viya/home/bin/sas-admin --output json folders show --path /gelcontent/GELCorp/Sales  | jq | jq -r  '.["id"]')
+    folderid=$(sas-admin --output json folders show --path /gelcontent/GELCorp/Sales  | jq | jq -r  '.["id"]')
     echo $folderid
     ```
 
@@ -202,6 +198,9 @@ Visual Analytics **Report Data Views** and report **templates** are stored in th
 
 
 ## Export Content not Stored in Folders
+
+In SAS Viya, a uniform resource identifier (URI) is used to identify unique resources. The transfer plug-in of the sas-admin cli has the flexibility to be able to export based on the URI of a resource. If content has a URI it can be exported using the transfer plug-in.
+
 ### Export Custom Groups with the CLI
 
 In this step you will use the sas-admin CLI to export the custom groups for HR and Sales modelers.
@@ -680,20 +679,7 @@ In Scheduling Manager we have a Job flow defined. The job flow was created from 
 
 1. You have completed the export process.
 
-## Stop the from35 namespace
+## Wrap Up
 
-Two Viya deployments running can really slow things down. Now that the export from the source environment is completed you may stop the from35 namespace.  
-
-1.  Run a job to stop all the servers in from35.
-
-    ```sh
-    kubectl create job sas-stop-all-servers --from cronjobs/sas-stop-all -n from35
-    ```
-
-1. Check that servers are stopping (it might take 20-30 seconds for the process to start)
-
-    ```sh
-    kubectl get pods -n from35
-    ```
-
+In this practice you exported content from SAS Viya using SAS Environment manager and the transfer plug-in of the sas-admin CLI.
 

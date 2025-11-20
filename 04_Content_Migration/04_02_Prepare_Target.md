@@ -1,15 +1,15 @@
 ![Global Enablement & Learning](https://gelgitlab.race.sas.com/GEL/utilities/writing-content-in-markdown/-/raw/master/img/gel_banner_logo_tech-partners.jpg)
 
-# Prepare the Target System for Importing Content
+# Prepare the Target System for Importing Content <!-- omit in toc -->
 
-- [Prepare the Target System for Importing Content](#prepare-the-target-system-for-importing-content)
-  - [Introduction](#introduction)
-  - [Setup](#setup)
-  - [Run an Inventory Scan](#run-an-inventory-scan)
-  - [Make User-defined Formats Available](#make-user-defined-formats-available)
-  - [Make Package Files Available](#make-package-files-available)
-    - [Download packages to use with the Environment Manager UI](#download-packages-to-use-with-the-environment-manager-ui)
-    - [Upload one package to use with the sas-viya transfer CLI](#upload-one-package-to-use-with-the-sas-viya-transfer-cli)
+- [Introduction](#introduction)
+- [Setup](#setup)
+- [Run an Inventory Scan](#run-an-inventory-scan)
+- [Make User-defined Formats Available](#make-user-defined-formats-available)
+- [Make Package Files Available](#make-package-files-available)
+  - [Download packages to use with the Environment Manager UI](#download-packages-to-use-with-the-environment-manager-ui)
+  - [Upload one package to use with the sas-viya transfer CLI](#upload-one-package-to-use-with-the-sas-viya-transfer-cli)
+- [Wrap-up](#wrap-up)
 
 ## Introduction
 
@@ -244,4 +244,4 @@ Later, you are going to use the sas-viya CLI to import content so we are going t
     |—— 7a141448-0e0b-4d91-900e-27b844909464
     ```
 
-1. You have completed the preparation.
+## Wrap-up
