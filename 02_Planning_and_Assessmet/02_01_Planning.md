@@ -12,8 +12,6 @@
 - [Wrap Up](#wrap-up)
 
 
-> NOTE: You can view a demo of the analyzing and packaging of Viya 3.x [here](https://youtu.be/Ak70uif8OjA)
-
 ## Assess the Source Environment
 
 ### Install and run System Evaluation and Inventory
@@ -182,7 +180,7 @@
 
     ``` 
 
-6.  Run an inventory scan of the Viya system. The scan will generate data to support VA reports which will help in planning the migration and yaml files that will allow you to customize what will be migrated. NOTE: this step will take 3-4 minutes to run. (*Ignore the error failure on intcas04.*)
+6.  Run an inventory scan of the Viya system. The scan will generate data to support VA reports which will help in planning the migration and yaml files that will allow you to customize what will be migrated. NOTE: this step will take 3-4 minutes to run.
     
     ```sh
     cd  /root/viya/sas_viya_playbook/
@@ -220,9 +218,9 @@
 7. The inventory report is delivered by the inventory cli as a SAS Viya transfer package. The System Evaluation report is included with the playbook. In this step the reports are imported to Viya 3.5.
 
     ```sh
-    /root/pyviyatools/loginviauthinfo.py
+    /opt/pyviyatoolsloginviauthinfo.py
     cp /tmp/inventory-playbook/SAS_Viya_3x_System_Evaluation.json /gelcontent/gelcorp/inventory/viya/publishedCSVFiles
-    /root/pyviyatools/importpackages.py -d /gelcontent/gelcorp/inventory/viya/publishedCSVFiles/ -q
+    /opt/pyviyatools/importpackages.py -d /gelcontent/gelcorp/inventory/viya/publishedCSVFiles/ -q
     ```
     Expected output:
     ```log
@@ -253,8 +251,8 @@ Code check examines SAS code for compatibility with SAS Viya. The statements in 
 1. Unpack the application
    
     ```sh
-     tar -xvf /mnt/workshop_files/viya3contentassessment/SASViya3ContentAssessment.tgz -C /root/viya/sas_viya_playbook/
-     ```
+    tar -xvf /mnt/workshop_files/viya3contentassessment/SASViya3ContentAssessment.tgz -C /root/viya/sas_viya_playbook/
+    ```
 
 1.  Update the configuration
 
@@ -291,8 +289,8 @@ Code check examines SAS code for compatibility with SAS Viya. The statements in 
 7. The code check report is delivered is included with the playbook. In this step the reports are imported to Viya 3.5.
 
     ```sh
-    /root/pyviyatools/loginviauthinfo.py
-    /root/pyviyatools/importpackages.py -d caResultsLocation/ca_results/codecheck -q
+    /opt/pyviyatoolsloginviauthinfo.py
+    /opt/pyviyatoolsimportpackages.py -d caResultsLocation/ca_results/codecheck -q
     ```
 
 ## Review the Reports

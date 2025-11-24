@@ -37,7 +37,7 @@ In this exercise, you will export different types of SAS Viya 3.5 content using 
    --->
 
     ```bash
-    /root/pyviyatools/loginviauthinfo.py
+    /opt/pyviyatoolsloginviauthinfo.py
     mkdir -p /tmp/viyapackages
     ```
 
