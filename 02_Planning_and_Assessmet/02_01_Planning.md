@@ -48,7 +48,7 @@
 2. Update the settings in the `viya_plan_backup_vars.yml`. This file controls how the scan and backup are performed. Review the contents of the file.
 
     ```sh
-    cp /tmp/inventory-playbook/viya_plan_backup_vars.yml /tmp/inventory-playbook/viya_plan_backup_vars.yml.orig
+    \cp -rf /tmp/inventory-playbook/viya_plan_backup_vars.yml /tmp/inventory-playbook/viya_plan_backup_vars.yml.orig
     tee /tmp/inventory-playbook/viya_plan_backup_vars.yml > /dev/null << EOF
 
     ---
@@ -215,35 +215,6 @@
 
     ```
 
-7. The inventory report is delivered by the inventory cli as a SAS Viya transfer package. The System Evaluation report is included with the playbook. In this step the reports are imported to Viya 3.5.
-
-    ```sh
-    /opt/pyviyatoolsloginviauthinfo.py
-    cp /tmp/inventory-playbook/SAS_Viya_3x_System_Evaluation.json /gelcontent/gelcorp/inventory/viya/publishedCSVFiles
-    /opt/pyviyatools/importpackages.py -d /gelcontent/gelcorp/inventory/viya/publishedCSVFiles/ -q
-    ```
-    Expected output:
-    ```log
-    All tasks have been completed
-    Summary results of import:
-
-    Total tasks: 4
-    Succeeded: 4
-    Failed: 0
-    Completed with errors: 0
-    Completed with warnings: 0
-    Skipped: 0
-
-    Num   Name                      ContentType   State       Result
-    1     SAS Environment Manager   folder        Completed   /folders/folders/ac7814c4-eb57-45fd-ae8a-d3add0b57075
-    2     Products                  folder        Completed   /folders/folders/1653b380-b957-463b-b6a6-f805fcc42852
-    3     SAS Viya Inventory        report        Completed   /reports/reports/054e3857-2410-4f14-8150-c8e9e4e53b23
-    4     Dashboard Items           folder        Completed   /folders/folders/16d6016b-ca0a-438a-b502-538742bef506
-
-    NOTE: Viya content imported from json files in /gelcontent/gelcorp/inventory/viya/publishedCSVFiles/
-    ```
-
-
 ### Install and run Code Check
 
 Code check examines SAS code for compatibility with SAS Viya. The statements in your SAS programs are analyzed, and information is provided about incompatibilities, library engines, warnings, and hardcoded paths.
@@ -257,7 +228,7 @@ Code check examines SAS code for compatibility with SAS Viya. The statements in 
 1.  Update the configuration
 
     ```sh
-    cp /root/viya/sas_viya_playbook/viya3_ca_vars.yml //root/viya/sas_viya_playbook/viya3_ca_vars.yml.orig
+    \cp /root/viya/sas_viya_playbook/viya3_ca_vars.yml //root/viya/sas_viya_playbook/viya3_ca_vars.yml.orig
 
     tee /root/viya/sas_viya_playbook/viya3_ca_vars.yml > /dev/null << EOF
     # A directory to store the various content assessment results in ca_results/.
@@ -294,6 +265,42 @@ Code check examines SAS code for compatibility with SAS Viya. The statements in 
     ```
 
 ## Review the Reports
+
+1. Import the report to SAS Viya.  The inventory report is delivered by the inventory cli as a SAS Viya transfer package. The System Evaluation report is included with the playbook. In this step the reports are imported to Viya 3.5.
+
+    ```sh
+    /opt/pyviyatools/loginviauthinfo.py
+   
+    # system evaluation report
+    /opt/pyviyatools/importpackages.py -d /tmp/inventory-playbook/ -q
+
+    # inventory report
+    /opt/pyviyatools/importpackages.py -d /gelcontent/gelcorp/inventory/viya/publishedCSVFiles/ -q
+
+    # codecheck report
+    /opt/pyviyatools/importpackages.py -d /gelcontent/gelcorp/ca_results/codecheck -q
+    ```
+    Expected output:
+    ```log
+    All tasks have been completed
+    Summary results of import:
+
+    Total tasks: 4
+    Succeeded: 4
+    Failed: 0
+    Completed with errors: 0
+    Completed with warnings: 0
+    Skipped: 0
+
+    Num   Name                      ContentType   State       Result
+    1     SAS Environment Manager   folder        Completed   /folders/folders/ac7814c4-eb57-45fd-ae8a-d3add0b57075
+    2     Products                  folder        Completed   /folders/folders/1653b380-b957-463b-b6a6-f805fcc42852
+    3     SAS Viya Inventory        report        Completed   /reports/reports/054e3857-2410-4f14-8150-c8e9e4e53b23
+    4     Dashboard Items           folder        Completed   /folders/folders/16d6016b-ca0a-438a-b502-538742bef506
+
+    NOTE: Viya content imported from json files in /gelcontent/gelcorp/inventory/viya/publishedCSVFiles/
+    ```
+
 
 
 1. On the Windows desktop click on `SASViyaLinks` and select `Viya 3.5 SAS Drive` and logon as `geladm:lnxsas`. Opt in to the Assumable group.
