@@ -257,30 +257,43 @@ Code check examines SAS code for compatibility with SAS Viya. The statements in 
     ansible-playbook viya3-content-assessment.yml
 
     ```
-7. The code check report is delivered is included with the playbook. In this step the reports are imported to Viya 3.5.
 
-    ```sh
-    /opt/pyviyatoolsloginviauthinfo.py
-    /opt/pyviyatoolsimportpackages.py -d caResultsLocation/ca_results/codecheck -q
+    Expected output:
+
+    ```log
+    TASK [content-assessment/roles/clean_local_host : Delete transcient gather directory] ************************************************
+    changed: [localhost]
+
+    TASK [content-assessment/roles/clean_local_host : Delete temporary v3ca-timestamp file] **********************************************
+    changed: [localhost]
+
+    PLAY RECAP ***************************************************************************************************************************
+    deployTarget               :ok=39changed=24 unreachable=0    failed=0skipped=16 rescued=0    ignored=0
+    localhost                  :ok=32changed=6 unreachable=0    failed=0skipped=23 rescued=0    ignored=0
+
     ```
+
+
 
 ## Review the Reports
 
-1. Import the report to SAS Viya.  The inventory report is delivered by the inventory cli as a SAS Viya transfer package. The System Evaluation report is included with the playbook. In this step the reports are imported to Viya 3.5.
+1. Import the report to SAS Viya 3.5.  The inventory report is delivered by the inventory cli as a SAS Viya transfer package. The System Evaluation report is included with the playbook. he code check report is delivered is included with the download. In this step the reports are imported to Viya 3.5.
 
     ```sh
     /opt/pyviyatools/loginviauthinfo.py
    
     # system evaluation report
-    /opt/pyviyatools/importpackages.py -d /tmp/inventory-playbook/ -q
-
-    # inventory report
     /opt/pyviyatools/importpackages.py -d /gelcontent/gelcorp/inventory/viya/publishedCSVFiles/ -q
 
     # codecheck report
     /opt/pyviyatools/importpackages.py -d /gelcontent/gelcorp/ca_results/codecheck -q
+
+     # inventory report
+    /opt/pyviyatools/importpackages.py -d /tmp/inventory-playbook/ -q
     ```
-    Expected output:
+
+    Expected output(partial):
+    
     ```log
     All tasks have been completed
     Summary results of import:
@@ -301,6 +314,7 @@ Code check examines SAS code for compatibility with SAS Viya. The statements in 
     NOTE: Viya content imported from json files in /gelcontent/gelcorp/inventory/viya/publishedCSVFiles/
     ```
 
+    >NOTE: the `importpackages.py` pyviyatools automates the import of all SAS Viya transfer packages from a directory. The packages could also have been imported with the SAS Environment Manager user interface or the transfer plug-in of the sas-admin CLI. You can find the pyviyatools at https://github.com/sassoftware/pyviyatools
 
 
 1. On the Windows desktop click on `SASViyaLinks` and select `Viya 3.5 SAS Drive` and logon as `geladm:lnxsas`. Opt in to the Assumable group.
