@@ -642,7 +642,7 @@ In Scheduling Manager we have a Job flow defined. The job flow was created from 
             "id": "a521a725-d895-439d-99e6-4a9041b1eaa5",
             "links": [
                 {
-                    "href": "/jobFlowScheduling/flows/a521a725-d895-439d-99e6-4a9041b1eaa5",
+                    "href": "c/a521a725-d895-439d-99e6-4a9041b1eaa5",
                     "method": "GET",
                     "rel": "self",
                     "type": "",
