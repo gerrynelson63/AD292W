@@ -14,11 +14,12 @@
   - [Export CAS Library Authorization using the CLI](#export-cas-library-authorization-using-the-cli)
 - [Export Configuration: Compute Server Autoexec](#export-configuration-compute-server-autoexec)
 - [Export Jobs and Flows](#export-jobs-and-flows)
-  - [Export Job Flow and its Components](#export-job-flow-and-its-components)
+  - [Export a Job Flow](#export-a-job-flow)
   - [How to identify the Job objects (OPTIONAL)](#how-to-identify-the-job-objects-optional)
   - [Identify Job Flows](#identify-job-flows)
   - [Identify Job Flows](#identify-job-flows-1)
   - [Identify Job Actions](#identify-job-actions)
+  - [Export Job Flow and its Components](#export-job-flow-and-its-components)
 - [Verify Transfer Packages](#verify-transfer-packages)
 - [Wrap Up](#wrap-up)
 
@@ -37,7 +38,9 @@ In this exercise, you will export different types of SAS Viya 3.5 content using 
    --->
 
     ```bash
-    /opt/pyviyatoolsloginviauthinfo.py
+    export SSL_CERT_FILE=/opt/sas/viya/config/etc/SASSecurityCertificateFramework/cacerts/trustedcerts.pem
+    export REQUESTS_CA_BUNDLE=/opt/sas/viya/config/etc/SASSecurityCertificateFramework/cacerts/trustedcerts.pem
+    /opt/pyviyatools/loginviauthinfo.py
     mkdir -p /tmp/viyapackages
     ```
 
@@ -145,6 +148,8 @@ Visual Analytics **Report Data Views** and report **templates** are stored in th
 
 1. Store the Id for `/gelcontent/GELCorp/Sales` in a variable for use later. Verify that the value matches the Id value of the output of your previous command.
 
+    >NOTE: the command uses the JQ tool to parse the JSON output of the CLI and store the folderid in a variable. This is a common usage pattern when building scripts that leverage the CLI.
+
     ```bash
     folderid=$(sas-admin --output json folders show --path /gelcontent/GELCorp/Sales  | jq | jq -r  '.["id"]')
     echo $folderid
@@ -170,8 +175,6 @@ Visual Analytics **Report Data Views** and report **templates** are stored in th
     packageid=$(sas-admin --output json transfer list --name SalesContent$folderid | jq | jq -r '.items[]["id"]')
     ```
 
-
-
 1. Download the package file from Viya to `/tmp/viyapackages/SalesContent.json` on **server35**. (Note there is no output from this command)
 
     ```bash
@@ -187,14 +190,14 @@ Visual Analytics **Report Data Views** and report **templates** are stored in th
     ```
 
     ```log
-    -rw-r--r-- 1 cloud-user cloud-user 275082 Jan 20 13:19 /tmp/viyapackages/SalesContent.json
+   -rw-r--r-- 1 root root 123384 Dec  8 11:17 /tmp/viyapackages/SalesContent.json
     ```
 
-    <!--
+1. FOR INFORMATION:  [pyviyatools (https://github.com/sassoftware/pyviyatools)] contains some tools that can help with content moigration. The `exportfolder` tool allows the user to pass the folder path and it exports the folder and its content to a Viya package. The command below exports the Sales folder using the tool, with the same results as the previous sas-admin commands in this section.
+
     ```sh
     /opt/pyviyatools/exportfolder.py -f "/gelcontent/GELCorp/Sales" -d /tmp/viyapackages --filename SalesContent -q
     ```
-    -->
 
 
 ## Export Content not Stored in Folders
@@ -360,13 +363,13 @@ CAS libraries are not stored in folders. There definitions are store in the CAS 
     cas-shared-default   salesmodels      PATH          gelcontent sales models   global   /gelcontent/gelcorp/sales/models/
     ```
 
-1. Export the **Sales** CAS library into the file `/tmp/viyapackages/salescaslib.json`.
+1. Export the **Sales** CAS library into the file `/tmp/viyapackages/salescaslib.json`. The command outputs the CAS library metadata in JSON format and pipes the JSON to a file.
 
     ```bash
     sas-admin --output json cas caslibs show-info --name "salesdl" --server=cas-shared-default > /tmp/viyapackages/salescaslib.json
     ```
 
-1. Because we are piping the output to a file it there is a problem with the command we will not know. Check that the export was successful. The jq query will read the output and should return the name of the caslib. If it does not then check the contents of the file, it is likely the export failed.
+1. Since the command output is being redirected to a file, any issues with the command may go unnoticed. Verify that the export completed successfully. Use the jq query to read the output; it should return the name of the CASLIB. If it does not, review the file contents, as this likely indicates that the export process failed.
 
     ```sh
     cat /tmp/viyapackages/salescaslib.json | jq '.name'
@@ -394,21 +397,21 @@ CAS libraries are not stored in folders. There definitions are store in the CAS 
 
 ### Export CAS Library Authorization using the CLI
 
-CAS authoirization settings can be exported. Use the `sas-admin` CLI to export CAS library access controls to package files.
+CAS authorization settings can be exported. Use the `sas-admin` CLI to export CAS library access controls 
 
-1. CAS library access controls can exported separately. Use the CAS plug-in's `**list-controls**` option to export access controls for the Sales CAS library and direct the output to a JSON file.
+1. Use the CAS plug-in's `list-controls` option to export access controls for the Sales CAS library and direct the output to a JSON file.
 
     ```bash
     sas-admin --output json cas caslibs list-controls --server cas-shared-default --name "salesdl" > /tmp/viyapackages/salescasauths.json
     ```
 
-1. Use the CAS plug-in's `**list-controls**` option to export access controls for the HR CAS library and direct the output to a JSON file.
+2. Use the CAS plug-in's `**list-controls**` option to export access controls for the HR CAS library and direct the output to a JSON file.
 
     ```bash
     sas-admin --output json cas caslibs list-controls --server cas-shared-default --name "hrdl" > /tmp/viyapackages/hrcasauths.json
     ```
 
-1. Review one of the authorization files.
+3. Review the contents of the authorization files.
 
     ```sh
     cat /tmp/viyapackages/salescasauths.json | jq
@@ -445,7 +448,7 @@ CAS authoirization settings can be exported. Use the `sas-admin` CLI to export C
 
 ## Export Configuration: Compute Server Autoexec
 
-In SAS Viya 3.5 server configuration files are stored on the file system. In SAS Viya 4 they are stored in the Infrastucture Data Server. We can copy these files and load them in to the SAS Viya 4 environment.
+In SAS Viya 3.5, server configuration files are stored directly on the file system. In SAS Viya 4, these configurations are maintained within the SAS Infrastructure Data Server. To migrate these settings, you can copy the configuration files from the Viya 3.5 environment and load them into the Viya 4 environment using the configuration plugin of the sas-viya CLI.
 
 
 1. Copy the SAS Viya 3.5 autoexec usermods. On `server35`.
@@ -460,80 +463,70 @@ In SAS Viya 3.5 server configuration files are stored on the file system. In SAS
  1. Review the file.
 
     ```sh
-    cat /tmp/configuration/compute_config.json | jq
+    cat /tmp/configuration/compute_config.json
+    ```
+
+    Expected output:
+
+    ```log
+    /*
+    * Copyright (c) 2017, SAS Institute Inc., Cary, NC, USA, All Rights Reserved
+    *
+    * autoexec_usermods.sas
+    *
+    *    This autoexec file extends autoexec.sas.  Place your site-specific include
+    *    statements in this file.
+    *
+    *    Do NOT modify the autoexec.sas file.
+    *
+    */
+
+
+    # print all resolved code
+
+    options MPRINT;
+
+    /*formats*/
+    libname slfmts '/gelcontent/gelcorp/sales/formats';
+    libname hrfmts '/gelcontent/gelcorp/hr/formats';
+    options fmtsearch=(slfmts hrfmts);
+
+    /* autoexec code */
+    libname findata '/gelcontent/gelcorp/finance/data/';
+    libname hrlib '/gelcontent/gelcorp/hr/data/';
+    libname saleslib '/gelcontent/gelcorp/sales/data/';
+
+
     ```
 
 ## Export Jobs and Flows
 
-In Scheduling Manager we have a Job flow defined. The job flow was created from four job definitions and includes 4 job requests. The job definitions exist in folders and have been exported earlier with the rest of the folder content. In this section we will export other resources that make up the flow such as jobs and job requests.
+In Scheduling Manager we have a Job flow defined. The job flow was created from four job definitions and includes 4 job requests. The job definitions exist in folders and have been exported earlier with the rest of the folder content. In this section we will export other resources that make up the flow such as job actions and job requests.
 
-    ![Import details](images/05_04_001.png)
+To export a flow add all the components to a tranfer requests file and then pass to the export step in the transfer cli. 
 
-### Export Job Flow and its Components
+### Export a Job Flow
 
-1. To export the flow we add all the components to a tranfer requests file and then pass to the export step in the transfer cli.
+1. Use the exportjobflow pyviyatool to export a single flow based on the name of the flow. The tool will navigate all the dependent objects for the flow and create a transfer request file which it then uses to export the flow and all its dependent objects to a package.
 
-1.  Create a request file containing all of the URIs.
+    ```sh
+    python /opt/pyviyatools/exportjobflow.py -fn HRAnalysysProject_Job_Flow_001 --filename /tmp/viyapackages/HRAnalysysProject_Job_Flow_001.json -t 
+    
 
-    ```bash
-    tee /tmp/request_jobflow.json > /dev/null <<EOF
-    {
-    "version": 1,
-    "name": "hrflow",
-    "description": "HR Flow and Dependent Objects",
-    "items": [
-        "/jobExecution/jobRequests/22c6cc7d-def4-4cc4-84ac-f2b2034129db",
-        "/jobExecution/jobRequests/3542cb95-60cc-4f61-a326-52b14fd0806c",
-        "/jobExecution/jobRequests/7503d138-1ed7-4e99-a65f-020a7189a82d",
-        "/jobExecution/jobRequests/568be1c9-a797-4d55-bce7-11fc906ad85c",
-        "/jobFlowScheduling/flows/a521a725-d895-439d-99e6-4a9041b1eaa5",
-        "/jobFlowScheduling/jobs/97f24da6-2ee1-4c56-ad20-35a20752b2d0",
-        "/jobFlowScheduling/jobs/f9cbcd09-17f3-4ac3-9001-1ec458231cf9",
-        "/jobFlowScheduling/jobs/f56b989d-8f84-4268-b9bb-2cb0144dc070",
-        "/jobFlowScheduling/jobs/c3f41e26-5be0-4b4b-857a-57ef895554ed"
-        ]
-    }
-    EOF
+    python /opt/pyviyatools/exportjobflow.py -fn HREmployeeSatisfactionFlow --filename /tmp/viyapackages/HREmployeeSatisfactionFlow.json -t 
+
     ```
 
-1. Now you can use the `sas-admin transfer` CLI with the -**-request** parameter to create an export package containing the objects defined in `/tmp/request_jobflow.json`.
-
-    ```bash
-    sas-admin --output text transfer export --request @/tmp/request_jobflow.json
-    ```
     Expected output:
+
     ```log
-    Name                                     ContentType                                     State       Message
-    HRAnalysysProject_3_LoadFormatsInSAS     application/vnd.sas.job.execution.job.request   completed   Resource exported successfully
-    HRAnalysysProject_4_LoadDataInCAS        application/vnd.sas.job.execution.job.request   completed   Resource exported successfully
-    HRAnalysysProject_1_CreateFormatsInSAS   application/vnd.sas.job.execution.job.request   completed   Resource exported successfully
-    HRAnalysysProject_2_CreateDataInSAS      application/vnd.sas.job.execution.job.request   completed   Resource exported successfully
-    HRAnalysysProject_4_LoadDataInCAS        jobAction                                       completed   Resource exported successfully
-    HRAnalysysProject_3_LoadFormatsInSAS     jobAction                                       completed   Resource exported successfully
-    HRAnalysysProject_1_CreateFormatsInSAS   jobAction                                       completed   Resource exported successfully
-    HRAnalysysProject_Job_Flow               jobFlow                                         completed   Resource exported successfully
-    HRAnalysysProject_2_CreateDataInSAS      jobAction                                       completed   Resource exported successfully
-
-    The package with the ID 16f08c5b-0af4-4744-8fe3-a0d8ce2c012f was created.
+    NOTE: Viya Job Flow and dependent objects HRAnalysysProject_Job_Flow_001  exported to json file /tmp/viyapackages/HRAnalysysProject_Job_Flow_001.json
     ```
 
-1. Store the package ID in a variable for use in downloading the package file. Verify that the value matches the package ID reported from your previous output.
-
-    ```bash
-    packageid=$(sas-admin --output json transfer list --name hrflow | jq | jq -r '.items[]["id"]')
-    ```
-
-1. Download the transfer package to a file named `/tmp/viyapackages/jobflow.json`.
-
-    ```bash
-    echo "Download the package with id" $packageid
-    sas-admin transfer download --file /tmp/viyapackages/jobflow.json --id $packageid
-    echo "package with id" $packageid "downloaded to jobflow.json"
-    ```
 
 ### How to identify the Job objects (OPTIONAL)
 
-1. But you are asking, **how did they know what to put in the requests file?** To export job components, we need to collect the URIs for each of the job requests that we want to export.  Each job request URI will look similar with a common root and a unique hash identifying each specific job request.  The following steps will show you how to find the common root of the URI as well as the individual ID values. You have your package created so these steps are not required but are provided to show you how to do it.
+1. To export job components, we need to collect the URIs for each of the job requests that we want to export.  Each job request URI will look similar with a common root and a unique hash identifying each specific job request.  The following steps will show you how to find the common root of the URI as well as the individual ID values. You have your package created so these steps are not required but are provided to show you how to do it.
 
 ### Identify Job Flows
 
@@ -694,6 +687,68 @@ In Scheduling Manager we have a Job flow defined. The job flow was created from 
     ```
 
 
+### Export Job Flow and its Components
+
+1.  Create a request file containing all of the URIs.
+
+    ```bash
+    tee /tmp/request_jobflow.json > /dev/null <<EOF
+    {
+    "version": 1,
+    "name": "hrflow",
+    "description": "HR Flow and Dependent Objects",
+    "items": [
+        "/jobExecution/jobRequests/22c6cc7d-def4-4cc4-84ac-f2b2034129db",
+        "/jobExecution/jobRequests/3542cb95-60cc-4f61-a326-52b14fd0806c",
+        "/jobExecution/jobRequests/7503d138-1ed7-4e99-a65f-020a7189a82d",
+        "/jobExecution/jobRequests/568be1c9-a797-4d55-bce7-11fc906ad85c",
+        "/jobFlowScheduling/flows/a521a725-d895-439d-99e6-4a9041b1eaa5",
+        "/jobFlowScheduling/jobs/97f24da6-2ee1-4c56-ad20-35a20752b2d0",
+        "/jobFlowScheduling/jobs/f9cbcd09-17f3-4ac3-9001-1ec458231cf9",
+        "/jobFlowScheduling/jobs/f56b989d-8f84-4268-b9bb-2cb0144dc070",
+        "/jobFlowScheduling/jobs/c3f41e26-5be0-4b4b-857a-57ef895554ed"
+        ]
+    }
+    EOF
+    ```
+
+1. Now you can use the `sas-admin transfer` CLI with the -**-request** parameter to create an export package containing the objects defined in `/tmp/request_jobflow.json`.
+
+    ```bash
+    sas-admin --output text transfer export --request @/tmp/request_jobflow.json
+    ```
+    Expected output:
+    ```log
+    Name                                     ContentType                                     State       Message
+    HRAnalysysProject_3_LoadFormatsInSAS     application/vnd.sas.job.execution.job.request   completed   Resource exported successfully
+    HRAnalysysProject_4_LoadDataInCAS        application/vnd.sas.job.execution.job.request   completed   Resource exported successfully
+    HRAnalysysProject_1_CreateFormatsInSAS   application/vnd.sas.job.execution.job.request   completed   Resource exported successfully
+    HRAnalysysProject_2_CreateDataInSAS      application/vnd.sas.job.execution.job.request   completed   Resource exported successfully
+    HRAnalysysProject_4_LoadDataInCAS        jobAction                                       completed   Resource exported successfully
+    HRAnalysysProject_3_LoadFormatsInSAS     jobAction                                       completed   Resource exported successfully
+    HRAnalysysProject_1_CreateFormatsInSAS   jobAction                                       completed   Resource exported successfully
+    HRAnalysysProject_Job_Flow               jobFlow                                         completed   Resource exported successfully
+    HRAnalysysProject_2_CreateDataInSAS      jobAction                                       completed   Resource exported successfully
+
+    The package with the ID 16f08c5b-0af4-4744-8fe3-a0d8ce2c012f was created.
+    ```
+
+1. Store the package ID in a variable for use in downloading the package file. Verify that the value matches the package ID reported from your previous output.
+
+    ```bash
+    packageid=$(sas-admin --output json transfer list --name hrflow | jq | jq -r '.items[]["id"]')
+    ```
+
+1. Download the transfer package to a file named `/tmp/viyapackages/jobflow.json`.
+
+    ```bash
+    echo "Download the package with id" $packageid
+    sas-admin transfer download --file /tmp/viyapackages/jobflow.json --id $packageid
+    echo "package with id" $packageid "downloaded to jobflow.json"
+    ```
+
+
+
 ## Verify Transfer Packages
 
 1. Before moving on, verify that you have at least the following JSON files in `/tmp/viyapackages`.
@@ -701,15 +756,18 @@ In Scheduling Manager we have a Job flow defined. The job flow was created from 
     ```sh
     ls -al /tmp/viyapackages/*.json
     ```
+
     Expected output:
+    
     ```log
-    -rw-rw-r--     1 cloud-user cloud-user    6085 Feb 17 16:51 hrcasauths.json
-    -rw-rw-r--     1 cloud-user cloud-user     301 Feb 17 16:50 hrcaslib.json
-    -rw-r--r--     1 cloud-user cloud-user   49239 Feb 17 16:52 jobflow.json
-    -rw-r--r--     1 cloud-user cloud-user   21234 Feb 17 16:42 modelers.json
-    -rw-rw-r--     1 cloud-user cloud-user    5904 Feb 17 16:50 salescasauths.json
-    -rw-rw-r--     1 cloud-user cloud-user     310 Feb 17 16:42 salescaslib.json
-    -rw-r--r--     1 cloud-user cloud-user  142394 Feb 17 16:40 SalesContent.json
+    rw-r--r-- 1 root root 119641 Dec  8 12:02 /tmp/viyapackages/HRAnalysysProject_Job_Flow_001.json
+    -rw-r--r-- 1 root root   5864 Dec  8 11:41 /tmp/viyapackages/hrcasauths.json
+    -rw-r--r-- 1 root root    288 Dec  8 11:36 /tmp/viyapackages/hrcaslib.json
+    -rw-r--r-- 1 root root  69458 Dec  8 12:05 /tmp/viyapackages/HREmployeeSatisfactionFlow.json
+    -rw-r--r-- 1 root root  21234 Dec  8 11:24 /tmp/viyapackages/modelers.json
+    -rw-r--r-- 1 root root   5690 Dec  8 11:41 /tmp/viyapackages/salescasauths.json
+    -rw-r--r-- 1 root root    297 Dec  8 11:34 /tmp/viyapackages/salescaslib.json
+    -rw-r--r-- 1 root root 123384 Dec  8 11:17 /tmp/viyapackages/SalesContent.json
     ```
 
 1. You have completed the export process.
