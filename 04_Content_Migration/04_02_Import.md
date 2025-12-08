@@ -1,9 +1,11 @@
 ![Global Enablement & Learning](https://gelgitlab.race.sas.com/GEL/utilities/writing-content-in-markdown/-/raw/master/img/gel_banner_logo_tech-partners.jpg)
 
-# Import Content to the edu Environment <!-- omit in toc -->
+# Import Content  <!-- omit in toc -->
 - [Introduction](#introduction)
 - [Setup](#setup)
+- [Make Package Files Available](#make-package-files-available)
 - [Import Configuration and Data](#import-configuration-and-data)
+  - [Make User-defined Formats Available](#make-user-defined-formats-available)
   - [Import Identity Information](#import-identity-information)
   - [Import CAS Libraries](#import-cas-libraries)
   - [Import CASLIB Authorization](#import-caslib-authorization)
@@ -15,15 +17,13 @@
   - [Import the Job Flow in EV (OPTIONAL)](#import-the-job-flow-in-ev-optional)
 - [Wrap-up](#wrap-up)
 
-## Introduction
+## Introduction 
 
 In this exercise you will import content into the edu environment using both SAS Environment Manager as well as the sas-viya CLI.
 
 ## Setup
 
-1. In a Remote Desktop Manager connect to `server.demo.sas.com' using the connection `server -SSH`.
-   
-2. Set environment variables to refer to the edu deployment namespace and authenticate.
+1. In a Remote Desktop Manager session on **server**, initialize environment variables to refer to the target environment and authenticate so we can use the `sas-viya` CLI.
 
     <!---
     ```bash
@@ -32,34 +32,113 @@ In this exercise you will import content into the edu environment using both SAS
     --->
 
     ```bash
-    gel_setCurrentNamespace edu
+    gel_setCurrentNamespace target
     export SAS_CLI_PROFILE=${current_namespace}
     export SSL_CERT_FILE=~/.certs/${current_namespace}_trustedcerts.pem
     export REQUESTS_CA_BUNDLE=${SSL_CERT_FILE}
     /opt/pyviyatools/loginviauthinfo.py
-    cd ~/project/deploy/${current_namespace}
     ```
 
+   Make sure you are logged in on the target system which is in the **target** namespace.
+
     ```log
-    Logging in with profile:  edu
-    Getting Credentials for: edu.pdcesx03180.race.sas.com
-    Enter credentials for https://edu.pdcesx03180.race.sas.com:
+    Logging in with profile:  target
+    Getting Credentials for: target.pdcesx03180.race.sas.com
+    Enter credentials for https://target.pdcesx03180.race.sas.com:
     Login succeeded. Token saved.
     ```
 
-3. In a Remote Desktop Manager session on **server**, generate the URL for SAS Environment Manager and logon as `geladm : lnxsas`.
+
+## Make Package Files Available
+
+The export packages you created in earlier exercises reside in either the browser's download directory on the Windows client or on **server35** as JSON files in `/tmp/viyapackages`.  When preparing to import package files, their location depends on the method you use. If you import through SAS Environment Manager, the package files must reside on the same machine as your browser. If you import using the sas-viya CLI, the package files must on the same machine as the sas-viya CLI.
+
+1. Using Remote Desktop Manager connect `sasclient` to copy packages from the server to the client download directory.
 
     ```sh
-    gellow_urls | grep -E "edu" | grep -E "SAS Environment Manager"
+    
+    pscp -pw Student1 root@server35:/tmp/viyapackages/*.json C:\Users\student\Downloads\
+
     ```
 
-    >**IMPORTANT!**
-    >
-    >Make sure SAS Environment Manager displays with a **dark theme** when you logon.  If it has a light background that probably means that you have logged in to the Viya 3.5 environment (**server35**) instead of the SAS Viya edu environment (**edu**).
+1. Using Remote Desktop Manager connect `sasclient` Copy all files from the downloads directory to the Viya 4 Server
 
+    ```sh
+    cp -r  c:/Users/student/Downloads/*.json \\server\workshop\viyapackages
+    ```
+    
+1. Check that packages are on the Viya 4 server
+   
+
+    ```sh
+    ls -al /workskop/viyapackages
+    -rwxr--r--  1 student    student    119641 Dec  8 18:26 HRAnalysysProject_Job_Flow_001.json
+    -rwxr--r--  1 student    student      5864 Dec  8 18:26 hrcasauths.json
+    -rwxr--r--  1 student    student       288 Dec  8 18:26 hrcaslib.json
+    -rwxr--r--  1 student    student    324028 Dec  8 16:14 HRContent.json
+    -rwxr--r--  1 student    student     69458 Dec  8 18:26 HREmployeeSatisfactionFlow.json
+    -rwxr--r--  1 student    student     21234 Dec  8 18:26 modelers.json
+    -rwxr--r--  1 student    student      5690 Dec  8 18:26 salescasauths.json
+    -rwxr--r--  1 student    student       297 Dec  8 18:26 salescaslib.json
+    -rwxr--r--  1 student    student    123384 Dec  8 18:26 SalesContent.json
+    -rwxr--r--  1 student    student     62967 Dec  8 16:15 VAResources.json
+    ```
 ## Import Configuration and Data
 
-Before importing content, you should import identities, configuration, and data that the content depend upon.
+Before importing content, you should import identities, configuration, format and any data that the content depend upon.
+
+### Make User-defined Formats Available
+
+Several files in the HR and Sales data make use of custom SAS formats so you need to load the format definitions into CAS.  You will do this using the sas-viya CLI.
+
+The sas-viya CLI will load the formats from a SASHDAT file that was saved from the source deployment.
+
+1. In a Remote Desktop Manager session on `server`, load HR format files to CAS.
+
+   ```bash
+   sas-viya cas format-libraries create --server cas-shared-default --format-library hrfmts --search-order append --source-path /gelcontent/gelcorp/hr/formats/HRFORMATS.sashdat --caslib formats --su --force
+   ```
+
+2. In a Remote Desktop Manager session on **server**, load Sales format files to CAS.
+
+   ```basg
+   sas-viya cas format-libraries create --server cas-shared-default --format-library slformats --search-order append --source-path /gelcontent/gelcorp/sales/formats/SLFORMATS.sashdat --caslib formats --su --force
+   ```
+   Expected output:
+   ```log
+   The SAS format library "hrfmts" was successfully created and was appended to the end of the SAS format search order.
+   ```
+
+3. Create an autoexec to make data libraries and formats available to compute sessions.  The autoexec will be used for all compute sessions and all contexts. In later releases of Viya the compute server has lockdown enabled, add the /gelcontent path to the allowlist. This version of Viya stores autoexec files in the SAS Web Infrastructure Data Server instead of on the file system.  Just for reference, you can also create autoexecs from the Configuration page in SAS Environment Manager.
+
+    ```bash
+    tee /tmp/compute-autoexec.json > /dev/null << EOF
+    {
+    "items": [
+    {
+            "version": 1,
+            "metadata": {
+                "isDefault": false,
+                "services": [
+                "compute"
+                ],
+                "mediaType": "application/vnd.sas.configuration.config.sas.compute.server+json;version=1"
+            },
+            "name": "autoexec_code",
+            "contents": "/*formats*/ \n libname slfmts '/gelcontent/gelcorp/sales/formats'; \n libname hrfmts '/gelcontent/gelcorp/hr/formats'; \n options fmtsearch=(slfmts hrfmts); \n /* autoexec code */\n libname findata '/gelcontent/gelcorp/finance/data/';\n  libname hrlib '/gelcontent/gelcorp/hr/data/';\n   libname saleslib '/gelcontent/gelcorp/sales/data/';\n /*Allow List*/  \n lockdown path='/gelcontent'; \n "
+    }
+    ],
+    "version": 2
+    }
+    EOF
+
+    sas-viya configuration configurations update --file /tmp/compute-autoexec.json
+    ```
+    Expected output:
+    ```log
+    "PATCH" "/configuration/configurations" complete from "/tmp/compute-autoexec.json".
+    ```
+
 
 ### Import Identity Information
 
